@@ -25,6 +25,7 @@ CREATE TABLE cargos (
     id_usuario INTEGER NOT NULL,
     tipo_cargo tipo_cargo_enum NOT NULL,
     concepto VARCHAR(150) NOT NULL,
+    categoria VARCHAR(60) NULL,
     periodo_mes SMALLINT NULL CHECK (periodo_mes BETWEEN 1 AND 12),
     periodo_anio SMALLINT NULL CHECK (periodo_anio >= 2000),
     monto_total DECIMAL(10, 2) NOT NULL CHECK (monto_total >= 0),
@@ -83,6 +84,7 @@ CREATE TABLE egresos (
     monto DECIMAL(10, 2) NOT NULL CHECK (monto > 0),
     fecha_egreso TIMESTAMP NOT NULL DEFAULT NOW(),
     comprobante_ref VARCHAR(100) NULL,
+    metodo_pago metodo_pago_enum NOT NULL DEFAULT 'TRANSFERENCIA',
     CONSTRAINT fk_egresos_admin
         FOREIGN KEY (registrado_por) REFERENCES usuarios (id_usuario)
         ON UPDATE CASCADE ON DELETE RESTRICT
@@ -165,3 +167,59 @@ BEGIN
         (v_saldo_inicial + v_ingresos - v_egresos);
 END;
 $$ LANGUAGE plpgsql;
+
+-- Tablas de Autenticación JWT, Refresh Tokens, Revocación y Límites de Intentos
+CREATE TABLE refresh_tokens (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_usuario INTEGER NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    token_hash CHAR(64) UNIQUE NOT NULL,
+    family_id UUID NOT NULL,
+    replaced_by UUID REFERENCES refresh_tokens(id) ON DELETE SET NULL,
+    revoked BOOLEAN NOT NULL DEFAULT FALSE,
+    revoked_at TIMESTAMPTZ,
+    expires_at TIMESTAMPTZ NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+
+    CONSTRAINT refresh_tokens_revoked_state
+        CHECK (
+            (revoked AND revoked_at IS NOT NULL)
+            OR (NOT revoked AND revoked_at IS NULL)
+        )
+);
+
+CREATE INDEX idx_refresh_tokens_usuario ON refresh_tokens (id_usuario);
+CREATE INDEX idx_refresh_tokens_family_id ON refresh_tokens (family_id);
+CREATE INDEX idx_refresh_tokens_expires_at ON refresh_tokens (expires_at);
+
+CREATE TABLE revoked_access_tokens (
+    jti UUID PRIMARY KEY,
+    id_usuario INTEGER NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    expires_at TIMESTAMPTZ NOT NULL,
+    revoked_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_revoked_access_tokens_expires_at ON revoked_access_tokens (expires_at);
+
+CREATE TABLE user_access_revocations (
+    id_usuario INTEGER PRIMARY KEY REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    revoked_before TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE login_attempts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    account_key TEXT NOT NULL,
+    ip TEXT NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    cleared_at TIMESTAMPTZ
+);
+
+CREATE INDEX idx_login_attempts_account_created ON login_attempts (account_key, created_at);
+CREATE INDEX idx_login_attempts_ip_created ON login_attempts (ip, created_at);
+
+CREATE TABLE password_attempts (
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+    id_usuario INTEGER NOT NULL REFERENCES usuarios(id_usuario) ON DELETE CASCADE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE INDEX idx_password_attempts_usuario_created ON password_attempts (id_usuario, created_at);
