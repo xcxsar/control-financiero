@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+/* El modo oscuro se activa con la clase .dark en <html> (ver ThemeProvider). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens — mismos nombres y valores que la colección "Tokens" del archivo de Figma. */
+:root {
+  --bg: #f5f7fa;
+  --surface: #ffffff;
+  --surface-muted: #f9fafb;
+  --line: #e4e7ec;
+  --fg: #101828;
+  --fg-muted: #667085;
+  --primary: #0f766e;
+  --primary-hover: #115e59;
+  --primary-subtle: #f0fdfa;
+  --on-primary: #ffffff;
+  --sidebar: #0b1f2a;
+  --sidebar-fg: #a9b8c3;
+  --sidebar-active: #16323f;
+  --sidebar-accent: #5eead4;
+  --pending-bg: #fffaeb;
+  --pending-fg: #b54708;
+  --partial-bg: #eff8ff;
+  --partial-fg: #175cd3;
+  --paid-bg: #ecfdf3;
+  --paid-fg: #067647;
+  --danger-bg: #fef3f2;
+  --danger-fg: #b42318;
+  --neutral-bg: #f2f4f7;
+  --neutral-fg: #344054;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #0b1117;
+  --surface: #121a22;
+  --surface-muted: #18222c;
+  --line: #243241;
+  --fg: #e6edf3;
+  --fg-muted: #8b9bab;
+  --primary: #0d9488;
+  --primary-hover: #0f766e;
+  --primary-subtle: #0f2e2c;
+  --on-primary: #ffffff;
+  --sidebar: #070c11;
+  --sidebar-fg: #8b9bab;
+  --sidebar-active: #14212c;
+  --sidebar-accent: #5eead4;
+  --pending-bg: #2b1d0e;
+  --pending-fg: #f5b451;
+  --partial-bg: #0f2340;
+  --partial-fg: #7cb4ff;
+  --paid-bg: #0e2a1d;
+  --paid-fg: #4ade80;
+  --danger-bg: #2d1414;
+  --danger-fg: #f87171;
+  --neutral-bg: #1f2a35;
+  --neutral-fg: #c2cdd8;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-line: var(--line);
+  --color-fg: var(--fg);
+  --color-fg-muted: var(--fg-muted);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-subtle: var(--primary-subtle);
+  --color-on-primary: var(--on-primary);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-fg: var(--sidebar-fg);
+  --color-sidebar-active: var(--sidebar-active);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-pending-bg: var(--pending-bg);
+  --color-pending-fg: var(--pending-fg);
+  --color-partial-bg: var(--partial-bg);
+  --color-partial-fg: var(--partial-fg);
+  --color-paid-bg: var(--paid-bg);
+  --color-paid-fg: var(--paid-fg);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-fg: var(--danger-fg);
+  --color-neutral-bg: var(--neutral-bg);
+  --color-neutral-fg: var(--neutral-fg);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 5rem; /* barra superior fija */
+  }
+  @media (max-width: 767px) {
+    html {
+      scroll-padding-bottom: 6rem; /* pestañas inferiores fijas en móvil */
+    }
+  }
+  body {
+    @apply bg-bg font-sans text-fg antialiased;
+    transition: background-color 150ms ease;
+  }
+  input[type="date"]::-webkit-calendar-picker-indicator {
+    opacity: 0.6;
+    cursor: pointer;
+  }
+  .dark input[type="date"]::-webkit-calendar-picker-indicator {
+    filter: invert(1);
+  }
+}
