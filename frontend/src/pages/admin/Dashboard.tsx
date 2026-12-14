@@ -1,56 +1,45 @@
 import { FilePlus2, FileText, Receipt, TrendingDown, TrendingUp, Wallet } from 'lucide-react'
-import { useMemo } from 'react'
 import { Badge } from '../../components/ui/Badge'
 import { buttonClass } from '../../components/ui/Button'
-import { Card, PageHeader } from '../../components/ui/Card'
+import { Card, EmptyState, PageHeader } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { Kpi, KpiGrid } from '../../components/ui/Kpi'
-import { buildChargeViews, monthlyFlow, sum, totals } from '../../domain/ledger'
-import { addMonths, cx, fmtCompact, fmtDateTime, fmtLongDate, fmtMoney, localDateKey, monthKey, monthShort, periodLabel } from '../../lib/format'
+import { decimalToCents, fromApiPaymentMethod } from '../../lib/api'
+import { cx, fmtCompact, fmtDateTime, fmtLongDate, fmtMoney, localDateKey, monthKey, monthShort, periodLabel } from '../../lib/format'
 import { Link } from '../../lib/router'
 import { useAdminFinance } from '../../store/access'
 
-interface Movement {
-  id: string
-  kind: 'Ingreso' | 'Egreso'
-  at: string
-  concept: string
-  who: string
-  method: string
-  amount: number
-}
-
 export default function Dashboard() {
-  const { data } = useAdminFinance()
-  const views = useMemo(() => buildChargeViews(data), [data])
-  const t = totals(data)
-  const open = views.filter((v) => v.balance > 0)
-  const receivable = sum(open.map((v) => v.balance))
+  const { dashboard, globalBalance, loading, error } = useAdminFinance()
 
-  // Mes de referencia: el actual, o el último con movimientos si la demo es de otro año.
-  const lastActivity = [...data.payments.map((p) => p.createdAt), ...data.expenses.map((e) => e.date)].sort().at(-1)
-  const nowKey = monthKey()
-  const refMonth = lastActivity && lastActivity.slice(0, 7) < nowKey ? lastActivity.slice(0, 7) : nowKey
-  const periods = Array.from({ length: 6 }, (_, i) => addMonths(refMonth, i - 5))
-  const flow = monthlyFlow(data, periods)
+  if (loading && !dashboard) return <EmptyState>Cargando balance general…</EmptyState>
+  if (error && !dashboard) return <EmptyState>{error}</EmptyState>
+
+  const refMonth = dashboard?.current_month.period || monthKey()
+  const flow = (dashboard?.monthly_flow ?? []).map((pt) => ({
+    period: pt.period,
+    income: decimalToCents(pt.income),
+    expense: decimalToCents(pt.expense),
+  }))
   const max = Math.max(1, ...flow.flatMap((f) => [f.income, f.expense]))
 
-  const monthCharges = views.filter((v) => v.issuedAt.startsWith(refMonth))
-  const counts = (['LIQUIDADO', 'PARCIAL', 'PENDIENTE'] as const).map((s) => ({ s, n: monthCharges.filter((v) => v.status === s).length }))
-  const monthDue = sum(monthCharges.map((v) => v.balance))
-
-  const members = new Map(data.members.map((m) => [m.id, m]))
-  const charges = new Map(data.charges.map((c) => [c.id, c]))
-  const recent: Movement[] = [
-    ...data.payments.map((p) => ({
-      id: p.id, kind: 'Ingreso' as const, at: p.createdAt,
-      concept: `${charges.get(p.chargeId)!.amount - p.amount <= 0 ? 'Pago' : 'Abono'} · ${charges.get(p.chargeId)?.concept}`,
-      who: `${members.get(p.memberId)?.number} · ${members.get(p.memberId)?.name}`, method: p.method, amount: p.amount,
-    })),
-    ...data.expenses.map((e) => ({ id: e.id, kind: 'Egreso' as const, at: `${e.date}T${e.createdAt.slice(11)}`, concept: e.concept, who: e.category, method: e.method, amount: e.amount })),
+  const monthTotal = dashboard?.current_month.total_count ?? 0
+  const counts = [
+    { s: 'LIQUIDADO' as const, n: dashboard?.current_month.liquidado_count ?? 0 },
+    { s: 'PARCIAL' as const, n: dashboard?.current_month.parcial_count ?? 0 },
+    { s: 'PENDIENTE' as const, n: dashboard?.current_month.pendiente_count ?? 0 },
   ]
-    .sort((a, b) => b.at.localeCompare(a.at))
-    .slice(0, 8)
+  const monthDue = decimalToCents(dashboard?.current_month.por_cobrar)
+
+  const recent = (dashboard?.recent_movements ?? []).map((m) => ({
+    id: m.key,
+    kind: m.kind === 'INGRESO' ? ('Ingreso' as const) : ('Egreso' as const),
+    at: m.fecha.slice(0, 19),
+    concept: m.concepto,
+    who: m.detalle,
+    method: fromApiPaymentMethod(m.metodo_pago),
+    amount: decimalToCents(m.monto),
+  }))
 
   return (
     <>
@@ -73,10 +62,10 @@ export default function Dashboard() {
       />
 
       <KpiGrid>
-        <Kpi tone="income" icon={TrendingUp} label="Total histórico recaudado" value={fmtMoney(t.collected)} note={`${data.payments.length} abonos registrados`} />
-        <Kpi tone="expense" icon={TrendingDown} label="Total histórico gastado" value={fmtMoney(t.spent)} note={`${data.expenses.length} egresos registrados`} />
-        <Kpi tone="neutral" icon={Wallet} label="Saldo neto disponible" value={fmtMoney(t.available)} note={`Incluye saldo de apertura de ${fmtMoney(data.opening.amount)}`} />
-        <Kpi tone="alert" icon={FileText} label="Adeudo por cobrar" value={fmtMoney(receivable)} note={`${open.length} cargos pendientes o parciales`} />
+        <Kpi tone="income" icon={TrendingUp} label="Total histórico recaudado" value={fmtMoney(globalBalance.collected)} note={`${globalBalance.paymentsCount} abonos registrados`} />
+        <Kpi tone="expense" icon={TrendingDown} label="Total histórico gastado" value={fmtMoney(globalBalance.spent)} note={`${globalBalance.expensesCount} egresos registrados`} />
+        <Kpi tone="neutral" icon={Wallet} label="Saldo neto disponible" value={fmtMoney(globalBalance.available)} note="Ingresos recibidos menos egresos" />
+        <Kpi tone="alert" icon={FileText} label="Adeudo por cobrar" value={fmtMoney(globalBalance.receivable)} note={`${globalBalance.openCount} cargos pendientes o parciales`} />
       </KpiGrid>
 
       <div className="grid grid-cols-1 gap-4 lg:grid-cols-[1fr_360px]">
@@ -104,10 +93,10 @@ export default function Dashboard() {
           </div>
         </Card>
 
-        <Card title={`Cargos de ${periodLabel(refMonth).toLowerCase()}`} description={`${monthCharges.length} cargos emitidos (cuotas y extraordinarios)`}>
+        <Card title={`Cargos de ${periodLabel(refMonth).toLowerCase()}`} description={`${monthTotal} cargos emitidos (cuotas y extraordinarios)`}>
           <div className="space-y-4">
             {counts.map(({ s, n }) => {
-              const pct = monthCharges.length ? n / monthCharges.length : 0
+              const pct = monthTotal ? n / monthTotal : 0
               return (
                 <div key={s} className="space-y-2">
                   <div className="flex items-center justify-between">
@@ -139,6 +128,7 @@ export default function Dashboard() {
         <DataTable
           rows={recent}
           rowKey={(r) => r.id}
+          empty="Aún no hay movimientos registrados."
           columns={[
             { key: 'at', header: 'Fecha y hora', render: (r) => <span className="whitespace-nowrap">{fmtDateTime(r.at)}</span> },
             { key: 'kind', header: 'Tipo', render: (r) => <Badge kind={r.kind} /> },

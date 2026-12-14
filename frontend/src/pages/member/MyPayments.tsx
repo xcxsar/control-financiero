@@ -1,13 +1,17 @@
 import { useState } from 'react'
 import { PaymentsTable, ReceiptModal } from '../../components/StatementView'
-import { Card, PageHeader } from '../../components/ui/Card'
+import { Card, EmptyState, PageHeader } from '../../components/ui/Card'
 import type { Statement } from '../../domain/ledger'
 import { fmtMoney } from '../../lib/format'
 import { useStatement } from '../../store/access'
 
 export default function MyPayments() {
-  const s = useStatement()
+  const { statement: s, loading, error } = useStatement()
   const [receipt, setReceipt] = useState<Statement['payments'][number] | null>(null)
+
+  if (loading) return <EmptyState>Cargando tu historial de abonos…</EmptyState>
+  if (error || !s) return <EmptyState>{error ?? 'No se pudo cargar tu historial.'}</EmptyState>
+
   const byYear = new Map<string, number>()
   for (const p of s.payments) byYear.set(p.createdAt.slice(0, 4), (byYear.get(p.createdAt.slice(0, 4)) ?? 0) + p.amount)
 

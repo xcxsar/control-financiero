@@ -1,5 +1,6 @@
-import { useMemo } from 'react'
-import { buildStatement } from '../domain/ledger'
+import { useCallback, useEffect, useState } from 'react'
+import type { Statement } from '../domain/ledger'
+import { ApiError, financeApi, mapApiStatement } from '../lib/api'
 import { useFinanceStore } from './finance'
 import { useSession } from './session'
 
@@ -10,10 +11,6 @@ export class AccessError extends Error {
   }
 }
 
-/**
- * Acceso completo (lectura y escritura). Solo el administrador.
- * Un miembro que intente abrir una ruta de administración recibe AccessError.
- */
 export function useAdminFinance() {
   const { session } = useSession()
   const store = useFinanceStore()
@@ -24,30 +21,65 @@ export function useAdminFinance() {
 }
 
 /**
- * Estado de cuenta con aislamiento por perfil (prevención de IDOR):
- * - Un miembro SIEMPRE recibe su propio estado de cuenta; si pide otro id, se rechaza.
- * - El administrador puede consultar cualquier miembro indicando su id.
- * Solo expone datos de lectura: no regresa ninguna acción de escritura.
- *
- * Nota: en producción esta misma regla debe aplicarse en el backend; el cliente
- * nunca es una barrera de seguridad suficiente.
+ * Estado de cuenta respaldado por el backend con aislamiento por perfil:
+ * - Un miembro SIEMPRE consulta /api/v1/me/statement (su propio JWT).
+ * - El administrador consulta /api/v1/members/{id}/statement.
  */
 export function useStatement(requestedMemberId?: string) {
   const { session } = useSession()
-  const { data } = useFinanceStore()
 
-  let targetId: string | null = null
   let denied: string | null = null
-  if (!session) denied = 'Inicia sesión para consultar tu estado de cuenta.'
-  else if (session.role === 'member') {
+  let mode: 'me' | 'admin' | null = null
+  let targetNumId = 0
+
+  if (!session) {
+    denied = 'Inicia sesión para consultar tu estado de cuenta.'
+  } else if (session.role === 'member') {
     if (requestedMemberId && requestedMemberId !== session.memberId) {
       denied = 'Solo puedes consultar tu propia información financiera.'
-    } else targetId = session.memberId
-  } else if (requestedMemberId) targetId = requestedMemberId
-  else denied = 'Selecciona un miembro.'
+    } else {
+      mode = 'me'
+    }
+  } else if (requestedMemberId) {
+    targetNumId = Number(requestedMemberId)
+    if (!Number.isInteger(targetNumId) || targetNumId <= 0) {
+      denied = 'El miembro solicitado no existe.'
+    } else {
+      mode = 'admin'
+    }
+  } else {
+    denied = 'Selecciona un miembro.'
+  }
 
-  const statement = useMemo(() => (targetId ? buildStatement(data, targetId) : null), [data, targetId])
   if (denied) throw new AccessError(denied)
-  if (!statement) throw new AccessError('El miembro solicitado no existe.')
-  return statement
+
+  const [statement, setStatement] = useState<Statement | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(async () => {
+    if (!mode) return
+    setLoading(true)
+    setError(null)
+    try {
+      const res = mode === 'me' ? await financeApi.getMyStatement() : await financeApi.getMemberStatement(targetNumId)
+      setStatement(mapApiStatement(res))
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 403) {
+        setError('No tienes permiso para consultar esta información.')
+      } else if (err instanceof ApiError) {
+        setError(err.message)
+      } else {
+        setError('No se pudo cargar el estado de cuenta.')
+      }
+    } finally {
+      setLoading(false)
+    }
+  }, [mode, targetNumId])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  return { statement, loading, error, reload: load }
 }

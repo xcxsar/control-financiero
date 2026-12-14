@@ -1,10 +1,10 @@
 import { Lock, LogOut, MoreHorizontal } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
+import { PasswordModal } from '../components/PasswordModal'
 import { ThemeToggle } from '../components/ThemeToggle'
 import { Modal } from '../components/ui/Modal'
 import { cx, initials } from '../lib/format'
 import { Link, navigate } from '../lib/router'
-import { useFinanceStore } from '../store/finance'
 import { useSession } from '../store/session'
 import { ADMIN_NAV, isActive, MEMBER_NAV, type NavItem } from './nav'
 
@@ -139,7 +139,7 @@ function BottomTabs({ items, path, overflow, onMore }: { items: NavItem[]; path:
   )
 }
 
-function Topbar({ title, subtitle, user, onLogout }: { title: string; subtitle: string; user: { name: string; role: string }; onLogout: () => void }) {
+function Topbar({ title, subtitle, user, onLogout, onPassword }: { title: string; subtitle: string; user: { name: string; role: string }; onLogout: () => void; onPassword: () => void }) {
   const [menu, setMenu] = useState(false)
   return (
     <header className="sticky top-0 z-20 border-b border-line bg-surface/95 backdrop-blur print:hidden">
@@ -180,6 +180,17 @@ function Topbar({ title, subtitle, user, onLogout }: { title: string; subtitle: 
                   <p className="text-sm font-medium text-fg">{user.name}</p>
                   <p className="text-xs text-fg-muted">{user.role}</p>
                 </div>
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    setMenu(false)
+                    onPassword()
+                  }}
+                  className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-fg hover:bg-surface-muted"
+                >
+                  <Lock className="size-4 text-fg-muted" aria-hidden /> Cambiar contraseña
+                </button>
                 <button type="button" role="menuitem" onClick={onLogout} className="flex w-full items-center gap-2 rounded-md px-3 py-2 text-sm text-fg hover:bg-surface-muted">
                   <LogOut className="size-4 text-fg-muted" aria-hidden /> Cerrar sesión
                 </button>
@@ -194,18 +205,17 @@ function Topbar({ title, subtitle, user, onLogout }: { title: string; subtitle: 
 
 export function Shell({ path, title, subtitle, children }: { path: string; title?: string; subtitle?: string; children: ReactNode }) {
   const { session, logout } = useSession()
-  const { data } = useFinanceStore()
   const [more, setMore] = useState(false)
+  const [passwordOpen, setPasswordOpen] = useState(false)
   if (!session) return null
 
   const role = session.role
   const items = role === 'admin' ? ADMIN_NAV : MEMBER_NAV
   const current = items.find((i) => isActive(i, path, items))
-  const member = role === 'member' ? data.members.find((m) => m.id === session.memberId) : undefined
   const user =
     role === 'admin'
       ? { name: session.name, role: 'Administrador del sitio' }
-      : { name: member?.name ?? 'Miembro', role: `Miembro · Socio ${member?.number ?? ''}` }
+      : { name: session.name, role: `Miembro · Socio ${session.memberNumber ?? '—'}` }
 
   const tabs = role === 'admin' ? items.slice(0, 4) : items
   const overflow = role === 'admin' ? items.slice(4) : []
@@ -215,7 +225,7 @@ export function Shell({ path, title, subtitle, children }: { path: string; title
       <Sidebar items={items} path={path} role={role} onLogout={logout} />
       <Rail items={items} path={path} onLogout={logout} />
       <div className="flex min-w-0 flex-1 flex-col">
-        <Topbar title={title ?? current?.label ?? ''} subtitle={subtitle ?? current?.subtitle ?? ''} user={user} onLogout={logout} />
+        <Topbar title={title ?? current?.label ?? ''} subtitle={subtitle ?? current?.subtitle ?? ''} user={user} onLogout={logout} onPassword={() => setPasswordOpen(true)} />
         <main className="mx-auto w-full max-w-[1400px] flex-1 space-y-6 px-4 pt-5 pb-28 sm:px-6 sm:pt-6 md:pb-10 lg:px-8 lg:pt-8">
           {role === 'member' && (
             <div className="md:block lg:hidden">
@@ -257,6 +267,7 @@ export function Shell({ path, title, subtitle, children }: { path: string; title
           </button>
         </div>
       </Modal>
+      <PasswordModal open={passwordOpen} onClose={() => setPasswordOpen(false)} />
     </div>
   )
 }

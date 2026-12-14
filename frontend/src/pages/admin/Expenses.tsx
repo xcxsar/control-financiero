@@ -5,14 +5,14 @@ import { Card, Note } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { MoneyField, SelectField, TextField } from '../../components/ui/Field'
 import { Kpi, KpiGrid } from '../../components/ui/Kpi'
-import { sum, totals } from '../../domain/ledger'
+import { sum } from '../../domain/ledger'
 import { EXPENSE_CATEGORIES, PAYMENT_METHODS, type PaymentMethod } from '../../domain/types'
 import { fmtDate, fmtMoney, localDateKey, monthKey, normalize, parseMoney, periodLabel, periodShort } from '../../lib/format'
 import { useAdminFinance } from '../../store/access'
 import { useToast } from '../../store/toast'
 
 function ExpenseForm() {
-  const { data, registerExpense, actor } = useAdminFinance()
+  const { globalBalance, registerExpense } = useAdminFinance()
   const toast = useToast()
   const [concept, setConcept] = useState('')
   const [category, setCategory] = useState<string>(EXPENSE_CATEGORIES[1])
@@ -21,21 +21,27 @@ function ExpenseForm() {
   const [folio, setFolio] = useState('')
   const [method, setMethod] = useState<PaymentMethod>('Transferencia')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const { available } = totals(data)
+  const { available } = globalBalance
   const cents = amount ? parseMoney(amount) : null
   const amountError = amount && cents === null ? 'Monto inválido.' : cents !== null && cents > available ? 'Excede el fondo disponible.' : null
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (cents === null) return setError('Captura un monto válido.')
-    const r = registerExpense({ concept, category, date, amount: cents, folio, method }, actor)
-    if (!r.ok) return setError(r.error)
+    setSubmitting(true)
     setError(null)
-    setConcept('')
-    setAmount('')
-    setFolio('')
-    toast(r.message)
+    try {
+      const r = await registerExpense({ concept, category, date, amount: cents, folio, method })
+      if (!r.ok) return setError(r.error)
+      setConcept('')
+      setAmount('')
+      setFolio('')
+      toast(r.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -60,14 +66,16 @@ function ExpenseForm() {
           {cents !== null && !amountError && <> → <b>{fmtMoney(available - cents)}</b> después de registrar este egreso.</>}
         </Note>
         {error && <p className="text-sm font-medium text-danger-fg" role="alert">{error}</p>}
-        <Button type="submit" icon={Receipt} className="w-full">Registrar egreso</Button>
+        <Button type="submit" icon={Receipt} className="w-full" disabled={submitting}>
+          {submitting ? 'Registrando…' : 'Registrar egreso'}
+        </Button>
       </form>
     </Card>
   )
 }
 
 export default function Expenses() {
-  const { data } = useAdminFinance()
+  const { data, globalBalance } = useAdminFinance()
   const [q, setQ] = useState('')
   const [category, setCategory] = useState('todas')
   const [month, setMonth] = useState(monthKey())
@@ -91,7 +99,7 @@ export default function Expenses() {
       <KpiGrid cols={3}>
         <Kpi tone="expense" icon={TrendingDown} label={`Egresos de ${periodLabel(now).split(' ')[0].toLowerCase()}`} value={fmtMoney(sum(monthTotal.map((e) => e.amount)))} note={`${monthTotal.length} movimientos`} />
         <Kpi tone="expense" icon={Receipt} label={`Egresos ${year}`} value={fmtMoney(yearTotal)} note="Enero a la fecha" />
-        <Kpi icon={Wallet} label="Saldo neto disponible" value={fmtMoney(totals(data).available)} note="Ya descontados todos los egresos" />
+        <Kpi icon={Wallet} label="Saldo neto disponible" value={fmtMoney(globalBalance.available)} note="Ya descontados todos los egresos" />
       </KpiGrid>
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[380px_1fr] xl:grid-cols-[400px_1fr]">
         <ExpenseForm />

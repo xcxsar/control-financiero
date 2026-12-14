@@ -1,12 +1,13 @@
 import { FilePlus2, FileText, Plus, Search } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card, Note } from '../../components/ui/Card'
 import { DataTable, MobileRow } from '../../components/ui/DataTable'
 import { MoneyField, Segmented, SelectField, TextField } from '../../components/ui/Field'
-import { buildChargeViews, previewMonthly, type ChargeView } from '../../domain/ledger'
+import type { ChargeView } from '../../domain/ledger'
 import { EXTRA_CATEGORIES } from '../../domain/types'
+import { ApiError, decimalToCents, financeApi, type ApiMonthlyPreview } from '../../lib/api'
 import { addMonths, cx, fmtDate, fmtMoney, localDateKey, monthKey, normalize, parseMoney, periodLabel, periodShort } from '../../lib/format'
 import { useAdminFinance } from '../../store/access'
 import { useToast } from '../../store/toast'
@@ -17,12 +18,42 @@ function MonthlyForm() {
   const now = monthKey()
   const [period, setPeriod] = useState(now)
   const [due, setDue] = useState(`${now}-10`)
-  const preview = previewMonthly(data, period)
+  const [submitting, setSubmitting] = useState(false)
+  const [preview, setPreview] = useState<ApiMonthlyPreview | null>(null)
+  const [previewLoading, setPreviewLoading] = useState(true)
+  const [previewError, setPreviewError] = useState<string | null>(null)
 
-  const submit = (e: FormEvent) => {
+  useEffect(() => {
+    let active = true
+    setPreviewLoading(true)
+    setPreviewError(null)
+    financeApi
+      .previewMonthlyCharges(period)
+      .then((p) => {
+        if (active) setPreview(p)
+      })
+      .catch((err) => {
+        if (!active) return
+        setPreview(null)
+        setPreviewError(err instanceof ApiError ? err.message : 'No se pudo calcular la vista previa.')
+      })
+      .finally(() => {
+        if (active) setPreviewLoading(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [period, data.charges])
+
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
-    const r = generateMonthly(period, due)
-    toast(r.ok ? r.message : r.error, r.ok ? 'success' : 'error')
+    setSubmitting(true)
+    try {
+      const r = await generateMonthly(period, due)
+      toast(r.ok ? r.message : r.error, r.ok ? 'success' : 'error')
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -43,17 +74,21 @@ function MonthlyForm() {
         </SelectField>
         <TextField label="Fecha de vencimiento" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
         <Note icon={FileText} title="Vista previa">
-          {preview.targets.length > 0 ? (
+          {previewLoading ? (
+            <>Calculando la vista previa con el servidor…</>
+          ) : previewError ? (
+            <span className="text-danger-fg">{previewError}</span>
+          ) : preview && preview.targets_count > 0 ? (
             <>
-              Se generarán <b>{preview.targets.length}</b> cargos por <b>{fmtMoney(preview.total)}</b> usando la cuota asignada a cada miembro.
-              {preview.skipped.length > 0 && ` Se omiten ${preview.skipped.length} miembros que ya tienen cuota de este periodo.`}
+              Se generarán <b>{preview.targets_count}</b> cargos por <b>{fmtMoney(decimalToCents(preview.total_amount))}</b> usando la cuota asignada a cada miembro.
+              {preview.skipped_count > 0 && ` Se omiten ${preview.skipped_count} miembros que ya tienen cuota de este periodo.`}
             </>
           ) : (
             <>Todos los miembros activos ya tienen cuota de {periodLabel(period).toLowerCase()}.</>
           )}
         </Note>
-        <Button type="submit" icon={FilePlus2} className="w-full" disabled={preview.targets.length === 0}>
-          Generar cuotas de {periodLabel(period).split(' ')[0].toLowerCase()}
+        <Button type="submit" icon={FilePlus2} className="w-full" disabled={submitting || previewLoading || !preview || preview.targets_count === 0}>
+          {submitting ? 'Generando…' : `Generar cuotas de ${periodLabel(period).split(' ')[0].toLowerCase()}`}
         </Button>
       </form>
     </Card>
@@ -72,20 +107,26 @@ function ExtraForm() {
   const [scope, setScope] = useState<'all' | 'one'>('all')
   const [memberId, setMemberId] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
   const active = data.members.filter((m) => m.active)
   const cents = parseMoney(amount)
   const count = scope === 'all' ? active.length : memberId ? 1 : 0
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (cents === null) return setError('Escribe un monto válido (máx. 2 decimales).')
-    const r = createExtraordinary({ concept, category, amount: cents, issuedAt, dueDate, target: scope === 'all' ? 'all' : memberId })
-    if (!r.ok) return setError(r.error)
+    setSubmitting(true)
     setError(null)
-    setConcept('')
-    setAmount('')
-    toast(r.message)
+    try {
+      const r = await createExtraordinary({ concept, category, amount: cents, issuedAt, dueDate, target: scope === 'all' ? 'all' : memberId })
+      if (!r.ok) return setError(r.error)
+      setConcept('')
+      setAmount('')
+      toast(r.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -115,24 +156,25 @@ function ExtraForm() {
           </Note>
         )}
         {error && <p className="text-sm font-medium text-danger-fg" role="alert">{error}</p>}
-        <Button type="submit" icon={Plus} className="w-full">Emitir cargo extraordinario</Button>
+        <Button type="submit" icon={Plus} className="w-full" disabled={submitting}>
+          {submitting ? 'Emitiendo…' : 'Emitir cargo extraordinario'}
+        </Button>
       </form>
     </Card>
   )
 }
 
 export default function Charges() {
-  const { data } = useAdminFinance()
+  const { data, chargeViews } = useAdminFinance()
   const [q, setQ] = useState('')
   const [type, setType] = useState('todos')
   const [status, setStatus] = useState('todos')
-  const [period, setPeriod] = useState(monthKey())
+  const [period, setPeriod] = useState('todos')
 
   const members = useMemo(() => new Map(data.members.map((m) => [m.id, m])), [data.members])
-  const views = useMemo(() => buildChargeViews(data), [data])
   const months = [...new Set(data.charges.map((c) => c.issuedAt.slice(0, 7)))].sort().reverse()
 
-  const rows = views
+  const rows = chargeViews
     .filter((v) => {
       if (period !== 'todos' && !v.issuedAt.startsWith(period)) return false
       if (type !== 'todos' && v.type !== type) return false

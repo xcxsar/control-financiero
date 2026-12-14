@@ -1,33 +1,47 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { buildSeed, DATA_VERSION } from '../data/seed'
-import { buildChargeViews, previewMonthly, totals } from '../domain/ledger'
-import type { Charge, FinanceData, PaymentMethod, Result } from '../domain/types'
-import { fmtMoney, localDateKey, localDateTime, periodLabel } from '../lib/format'
+import type { ChargeView } from '../domain/ledger'
+import type { FinanceData, PaymentMethod, Result } from '../domain/types'
+import {
+  ApiError,
+  centsToDecimal,
+  decimalToCents,
+  financeApi,
+  mapApiCharge,
+  mapApiChargeView,
+  mapApiExpense,
+  mapApiMember,
+  mapApiPayments,
+  toApiPaymentMethod,
+  type ApiDashboardSummary,
+} from '../lib/api'
+import { fmtMoney, periodLabel } from '../lib/format'
+import { useSession } from './session'
 
-const KEY = 'cf-data'
-
-function load(): FinanceData {
-  try {
-    const raw = localStorage.getItem(KEY)
-    if (raw) {
-      const d = JSON.parse(raw) as FinanceData
-      if (d.version === DATA_VERSION) return d
-    }
-  } catch {
-    /* datos corruptos: se regenera la demo */
-  }
-  return buildSeed()
+const EMPTY_DATA: FinanceData = {
+  version: 2,
+  members: [],
+  charges: [],
+  payments: [],
+  expenses: [],
+  opening: { amount: 0, date: '' },
+  seq: { ordinary: 0, extra: 0, receipt: 0, expense: 0, member: 0 },
 }
 
-const uid = () => crypto.randomUUID()
-const fail = (error: string): Result => ({ ok: false, error })
+export interface NewMemberInput {
+  name: string
+  email: string
+  monthlyFee: number
+  password?: string
+}
 
 export interface NewPayment {
-  chargeId: string
+  memberId: number
+  chargeId: number
   amount: number
   method: PaymentMethod
   reference: string
 }
+
 export interface NewExpense {
   concept: string
   category: string
@@ -36,179 +50,234 @@ export interface NewExpense {
   folio: string
   method: PaymentMethod
 }
+
 export interface NewExtraCharge {
   concept: string
   category: string
   amount: number
   issuedAt: string
   dueDate: string
-  /** 'all' = todo el padrón activo */
   target: 'all' | string
 }
 
+function fail(error: string): Result {
+  return { ok: false, error }
+}
+
+function errorOf(err: unknown, fallback: string): Result {
+  if (err instanceof ApiError) return fail(err.message)
+  return fail(fallback)
+}
+
 function useFinanceState() {
-  const [data, setData] = useState<FinanceData>(load)
+  const { session } = useSession()
+  const isAdmin = session?.role === 'admin'
+
+  const [data, setData] = useState<FinanceData>(EMPTY_DATA)
+  const [chargeViews, setChargeViews] = useState<ChargeView[]>([])
+  const [dashboard, setDashboard] = useState<ApiDashboardSummary | null>(null)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const reload = useCallback(async () => {
+    if (!isAdmin) return
+    setLoading(true)
+    setError(null)
+    try {
+      const [dash, membersRaw, chargesRaw, paymentsRaw, expensesRes] = await Promise.all([
+        financeApi.getDashboard(),
+        financeApi.listMembers(),
+        financeApi.listCharges(),
+        financeApi.listPayments(),
+        financeApi.listExpenses(),
+      ])
+      setDashboard(dash)
+      setChargeViews(chargesRaw.map(mapApiChargeView))
+      setData({
+        version: 2,
+        members: membersRaw.map(mapApiMember),
+        charges: chargesRaw.map(mapApiCharge),
+        payments: mapApiPayments(paymentsRaw),
+        expenses: expensesRes.expenses.map(mapApiExpense),
+        opening: { amount: 0, date: '' },
+        seq: { ordinary: 0, extra: 0, receipt: 0, expense: 0, member: 0 },
+      })
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : 'No se pudieron cargar los datos financieros.')
+    } finally {
+      setLoading(false)
+    }
+  }, [isAdmin])
+
   useEffect(() => {
-    localStorage.setItem(KEY, JSON.stringify(data))
-  }, [data])
+    if (!isAdmin) {
+      setData(EMPTY_DATA)
+      setChargeViews([])
+      setDashboard(null)
+      setError(null)
+      return
+    }
+    void reload()
+  }, [isAdmin, reload])
 
   const addMember = useCallback(
-    (input: { name: string; email: string; monthlyFee: number }): Result => {
-      const name = input.name.trim()
-      const email = input.email.trim().toLowerCase()
-      if (name.length < 3) return fail('Escribe el nombre completo.')
-      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return fail('El correo no es válido.')
-      if (data.members.some((m) => m.email === email)) return fail('Ya existe un miembro con ese correo.')
-      if (input.monthlyFee <= 0) return fail('La cuota mensual debe ser mayor a cero.')
-      const n = data.seq.member + 1
-      setData((d) => ({
-        ...d,
-        seq: { ...d.seq, member: n },
-        members: [
-          ...d.members,
-          { id: uid(), number: String(n).padStart(4, '0'), name, email, monthlyFee: input.monthlyFee, active: true, joinedAt: localDateKey() },
-        ],
-      }))
-      return { ok: true, message: `Miembro ${String(n).padStart(4, '0')} · ${name} registrado.` }
+    async (input: NewMemberInput): Promise<Result> => {
+      try {
+        const created = await financeApi.createMember({
+          nombre_completo: input.name.trim(),
+          correo: input.email.trim().toLowerCase(),
+          password: input.password || undefined,
+          cuota_mensual_base: centsToDecimal(input.monthlyFee),
+        })
+        await reload()
+        return { ok: true, message: `Miembro ${created.numero_socio} · ${created.nombre_completo} registrado.` }
+      } catch (err) {
+        return errorOf(err, 'No se pudo registrar el miembro.')
+      }
     },
-    [data],
+    [reload],
   )
 
-  const updateMember = useCallback((id: string, patch: { monthlyFee: number; active: boolean }): Result => {
-    if (patch.monthlyFee <= 0) return fail('La cuota mensual debe ser mayor a cero.')
-    setData((d) => ({ ...d, members: d.members.map((m) => (m.id === id ? { ...m, ...patch } : m)) }))
-    return { ok: true, message: 'Miembro actualizado.' }
-  }, [])
+  const updateMember = useCallback(
+    async (id: string, patch: { monthlyFee: number; active: boolean }): Promise<Result> => {
+      try {
+        await financeApi.updateMember(Number(id), {
+          cuota_mensual_base: centsToDecimal(patch.monthlyFee),
+          activo: patch.active,
+        })
+        await reload()
+        return { ok: true, message: 'Miembro actualizado.' }
+      } catch (err) {
+        return errorOf(err, 'No se pudo actualizar el miembro.')
+      }
+    },
+    [reload],
+  )
 
   const generateMonthly = useCallback(
-    (period: string, dueDate: string): Result => {
-      if (!/^\d{4}-\d{2}$/.test(period)) return fail('Selecciona un periodo válido.')
-      if (!dueDate) return fail('Indica la fecha de vencimiento.')
-      const { targets, total } = previewMonthly(data, period)
-      if (targets.length === 0) return fail(`Todos los miembros activos ya tienen cuota de ${periodLabel(period)}.`)
-      let n = data.seq.ordinary
-      const [y, mo] = period.split('-')
-      const created: Charge[] = targets.map((m) => ({
-        id: uid(),
-        folio: `C-${String(++n).padStart(5, '0')}`,
-        memberId: m.id,
-        type: 'ORDINARIA',
-        concept: `Cuota ordinaria ${periodLabel(period).slice(0, 3).toLowerCase()} ${y}`,
-        category: 'Cuota mensual',
-        period,
-        amount: m.monthlyFee,
-        issuedAt: `${y}-${mo}-01`,
-        dueDate,
-      }))
-      setData((d) => ({ ...d, charges: [...d.charges, ...created], seq: { ...d.seq, ordinary: n } }))
-      return { ok: true, message: `Se generaron ${created.length} cuotas de ${periodLabel(period)} por ${fmtMoney(total)}.` }
+    async (period: string, dueDate: string): Promise<Result> => {
+      try {
+        const created = await financeApi.generateMonthlyCharges(period, dueDate)
+        const total = created.reduce((acc, c) => acc + decimalToCents(c.monto_total), 0)
+        await reload()
+        return { ok: true, message: `Se generaron ${created.length} cuotas de ${periodLabel(period)} por ${fmtMoney(total)}.` }
+      } catch (err) {
+        return errorOf(err, 'No se pudieron generar las cuotas mensuales.')
+      }
     },
-    [data],
+    [reload],
   )
 
   const createExtraordinary = useCallback(
-    (input: NewExtraCharge): Result => {
-      const concept = input.concept.trim()
-      if (concept.length < 3) return fail('Describe el concepto del cargo.')
-      if (input.amount <= 0) return fail('El monto debe ser mayor a cero.')
-      if (!input.issuedAt || !input.dueDate) return fail('Indica las fechas de emisión y vencimiento.')
-      if (input.dueDate < input.issuedAt) return fail('El vencimiento no puede ser anterior a la emisión.')
-      const targets =
-        input.target === 'all' ? data.members.filter((m) => m.active) : data.members.filter((m) => m.id === input.target)
-      if (targets.length === 0) return fail('Selecciona a qué miembro se asigna el cargo.')
-      let n = data.seq.extra
-      const created: Charge[] = targets.map((m) => ({
-        id: uid(),
-        folio: `X-${String(++n).padStart(5, '0')}`,
-        memberId: m.id,
-        type: 'EXTRAORDINARIA',
-        concept,
-        category: input.category,
-        amount: input.amount,
-        issuedAt: input.issuedAt,
-        dueDate: input.dueDate,
-      }))
-      setData((d) => ({ ...d, charges: [...d.charges, ...created], seq: { ...d.seq, extra: n } }))
-      return {
-        ok: true,
-        message:
-          created.length === 1
-            ? `Cargo ${created[0].folio} emitido a ${targets[0].name}.`
-            : `Cargo emitido a ${created.length} miembros por ${fmtMoney(input.amount * created.length)}.`,
+    async (input: NewExtraCharge): Promise<Result> => {
+      try {
+        const created = await financeApi.createExtraordinaryCharges({
+          concepto: input.concept.trim(),
+          categoria: input.category,
+          monto_total: centsToDecimal(input.amount),
+          fecha_emision: input.issuedAt,
+          fecha_vencimiento: input.dueDate,
+          id_usuario: input.target === 'all' ? null : Number(input.target),
+        })
+        await reload()
+        return {
+          ok: true,
+          message:
+            created.length === 1
+              ? `Cargo ${created[0].folio} emitido a ${created[0].nombre_completo}.`
+              : `Cargo emitido a ${created.length} miembros por ${fmtMoney(input.amount * created.length)}.`,
+        }
+      } catch (err) {
+        return errorOf(err, 'No se pudo emitir el cargo extraordinario.')
       }
     },
-    [data],
+    [reload],
   )
 
-  /** Registra un abono. Valida contra el saldo insoluto del cargo; el registro resultante es inmutable. */
   const registerPayment = useCallback(
-    (input: NewPayment, registeredBy: string): Result => {
-      const view = buildChargeViews(data).find((c) => c.id === input.chargeId)
-      if (!view) return fail('El cargo seleccionado no existe.')
-      if (!Number.isInteger(input.amount) || input.amount <= 0) return fail('El monto del abono debe ser mayor a cero.')
-      if (input.amount > view.balance)
-        return fail(`El monto excede el saldo insoluto del cargo (${fmtMoney(view.balance)}).`)
-      if (input.method !== 'Efectivo' && input.reference.trim().length < 3)
-        return fail('Captura la referencia del pago (SPEI, autorización, etc.).')
-      const n = data.seq.receipt + 1
-      const receipt = `R-${n}`
-      const payment = Object.freeze({
-        id: uid(),
-        receipt,
-        chargeId: view.id,
-        memberId: view.memberId,
-        amount: input.amount,
-        method: input.method,
-        reference: input.reference.trim() || (input.method === 'Efectivo' ? 'Caja 01' : ''),
-        createdAt: localDateTime(),
-        registeredBy,
-      })
-      setData((d) => ({ ...d, payments: [...d.payments, payment], seq: { ...d.seq, receipt: n } }))
-      const newBalance = view.balance - input.amount
-      return {
-        ok: true,
-        message:
-          newBalance === 0
-            ? `Recibo ${receipt}: cargo ${view.folio} LIQUIDADO.`
-            : `Recibo ${receipt}: saldo restante ${fmtMoney(newBalance)} (PARCIAL).`,
+    async (input: NewPayment): Promise<Result> => {
+      try {
+        const montoStr = centsToDecimal(input.amount)
+        const created = await financeApi.registerPayment({
+          id_usuario: input.memberId,
+          monto_total_recibido: montoStr,
+          metodo_pago: toApiPaymentMethod(input.method),
+          referencia: input.reference.trim(),
+          detalles: [{ id_cargo: input.chargeId, monto_abonado: montoStr }],
+        })
+        await reload()
+        return { ok: true, message: `Recibo ${created.recibo} registrado por ${fmtMoney(input.amount)}.` }
+      } catch (err) {
+        return errorOf(err, 'No se pudo registrar el abono.')
       }
     },
-    [data],
+    [reload],
   )
 
   const registerExpense = useCallback(
-    (input: NewExpense, registeredBy: string): Result => {
-      const concept = input.concept.trim()
-      if (concept.length < 3) return fail('Describe el concepto del egreso.')
-      if (!input.date) return fail('Indica la fecha del egreso.')
-      if (input.date > localDateKey()) return fail('La fecha no puede ser futura.')
-      if (!Number.isInteger(input.amount) || input.amount <= 0) return fail('El monto debe ser mayor a cero.')
-      if (input.folio.trim().length < 2) return fail('Captura el folio o número de comprobante.')
-      const { available } = totals(data)
-      if (input.amount > available) return fail(`Fondos insuficientes: el saldo disponible es ${fmtMoney(available)}.`)
-      const n = data.seq.expense + 1
-      const expense = Object.freeze({
-        id: uid(),
-        folio: input.folio.trim(),
-        concept,
-        category: input.category,
-        date: input.date,
-        amount: input.amount,
-        method: input.method,
-        createdAt: localDateTime(),
-        registeredBy,
-      })
-      setData((d) => ({ ...d, expenses: [...d.expenses, expense], seq: { ...d.seq, expense: n } }))
-      return { ok: true, message: `Egreso registrado. Nuevo saldo disponible: ${fmtMoney(available - input.amount)}.` }
+    async (input: NewExpense): Promise<Result> => {
+      try {
+        await financeApi.registerExpense({
+          concepto: input.concept.trim(),
+          categoria: input.category,
+          monto: centsToDecimal(input.amount),
+          fecha_egreso: input.date,
+          comprobante_ref: input.folio.trim(),
+          metodo_pago: toApiPaymentMethod(input.method),
+        })
+        await reload()
+        return { ok: true, message: `Egreso ${input.folio.trim()} registrado por ${fmtMoney(input.amount)}.` }
+      } catch (err) {
+        return errorOf(err, 'No se pudo registrar el egreso.')
+      }
     },
-    [data],
+    [reload],
   )
 
-  const resetDemo = useCallback(() => setData(buildSeed()), [])
+  const globalBalance = useMemo(
+    () => ({
+      collected: decimalToCents(dashboard?.global.total_ingresos),
+      spent: decimalToCents(dashboard?.global.total_egresos),
+      available: decimalToCents(dashboard?.global.saldo_acumulado_global),
+      paymentsCount: dashboard?.global.pagos_count ?? 0,
+      expensesCount: dashboard?.global.egresos_count ?? 0,
+      receivable: decimalToCents(dashboard?.global.adeudo_por_cobrar),
+      openCount: dashboard?.global.cargos_abiertos_count ?? 0,
+    }),
+    [dashboard],
+  )
 
   return useMemo(
-    () => ({ data, addMember, updateMember, generateMonthly, createExtraordinary, registerPayment, registerExpense, resetDemo }),
-    [data, addMember, updateMember, generateMonthly, createExtraordinary, registerPayment, registerExpense, resetDemo],
+    () => ({
+      data,
+      chargeViews,
+      dashboard,
+      globalBalance,
+      loading,
+      error,
+      reload,
+      addMember,
+      updateMember,
+      generateMonthly,
+      createExtraordinary,
+      registerPayment,
+      registerExpense,
+    }),
+    [
+      data,
+      chargeViews,
+      dashboard,
+      globalBalance,
+      loading,
+      error,
+      reload,
+      addMember,
+      updateMember,
+      generateMonthly,
+      createExtraordinary,
+      registerPayment,
+      registerExpense,
+    ],
   )
 }
 
@@ -220,7 +289,6 @@ export function FinanceProvider({ children }: { children: ReactNode }) {
   return <Ctx.Provider value={store}>{children}</Ctx.Provider>
 }
 
-/** Uso interno: las páginas deben pasar por los hooks de store/access.ts. */
 export function useFinanceStore() {
   const ctx = useContext(Ctx)
   if (!ctx) throw new Error('useFinanceStore fuera de FinanceProvider')

@@ -31,19 +31,17 @@ function resolve(path: string): { page: ReactNode; title?: string; subtitle?: st
 }
 
 export default function App() {
-  const { session } = useSession()
+  const { session, ready } = useSession()
   const path = useRoute()
   const home = session?.role === 'admin' ? '/admin' : '/mi-cuenta'
   const route = session ? resolve(path) : null
-  // Un administrador que abre /mi-cuenta no tiene "cuenta propia" de socio.
   const adminInMemberArea = session?.role === 'admin' && path.startsWith('/mi-cuenta')
 
-  // Rutas desconocidas -> inicio del rol. Las rutas de administración abiertas por un
-  // miembro NO se redirigen: se muestran como "Acceso denegado" (la página lanza AccessError).
   useEffect(() => {
-    if (session && (!route || adminInMemberArea)) navigate(home)
-  }, [session, route, adminInMemberArea, home])
+    if (ready && session && (!route || adminInMemberArea)) navigate(home)
+  }, [ready, session, route, adminInMemberArea, home])
 
+  if (!ready) return null
   if (!session) return <Login />
   if (!route || adminInMemberArea) return null
 

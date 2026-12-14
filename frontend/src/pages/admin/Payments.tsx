@@ -1,28 +1,34 @@
 import { CheckCircle2, Lock, Search, Wallet, XCircle } from 'lucide-react'
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useState, type FormEvent } from 'react'
 import { Badge } from '../../components/ui/Badge'
 import { Button } from '../../components/ui/Button'
 import { Card, EmptyState, Note } from '../../components/ui/Card'
 import { DataTable } from '../../components/ui/DataTable'
 import { MoneyField, SelectField, TextField } from '../../components/ui/Field'
-import { buildChargeViews, statusOf } from '../../domain/ledger'
+import { statusOf } from '../../domain/ledger'
 import { PAYMENT_METHODS, type PaymentMethod } from '../../domain/types'
 import { centsToInput, cx, fmtDate, fmtDateTime, fmtMoney, fmtTime, normalize, parseMoney } from '../../lib/format'
 import { useAdminFinance } from '../../store/access'
 import { useToast } from '../../store/toast'
 
 function PaymentForm() {
-  const { data, registerPayment, actor } = useAdminFinance()
+  const { data, chargeViews, registerPayment } = useAdminFinance()
   const toast = useToast()
-  const [memberId, setMemberId] = useState('m04')
+  const [memberId, setMemberId] = useState('')
   const [chargeId, setChargeId] = useState<string | null>(null)
   const [amount, setAmount] = useState('')
   const [method, setMethod] = useState<PaymentMethod>('Transferencia')
   const [reference, setReference] = useState('')
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const views = useMemo(() => buildChargeViews(data), [data])
-  const open = views.filter((v) => v.memberId === memberId && v.balance > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
+  useEffect(() => {
+    if (!memberId && data.members.length > 0) {
+      setMemberId(data.members[0].id)
+    }
+  }, [memberId, data.members])
+
+  const open = chargeViews.filter((v) => v.memberId === memberId && v.balance > 0).sort((a, b) => a.dueDate.localeCompare(b.dueDate))
   const selected = open.find((v) => v.id === chargeId) ?? open[0]
   const previous = selected ? data.payments.filter((p) => p.chargeId === selected.id) : []
 
@@ -36,15 +42,26 @@ function PaymentForm() {
   const valid = !!selected && cents !== null && cents > 0 && !amountError
   const after = valid ? selected.balance - cents : null
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     if (!selected || cents === null) return setSubmitError('Selecciona un cargo y captura el monto.')
-    const r = registerPayment({ chargeId: selected.id, amount: cents, method, reference }, actor)
-    if (!r.ok) return setSubmitError(r.error)
+    setSubmitting(true)
     setSubmitError(null)
-    setAmount('')
-    setReference('')
-    toast(r.message)
+    try {
+      const r = await registerPayment({
+        memberId: Number(memberId),
+        chargeId: Number(selected.id),
+        amount: cents,
+        method,
+        reference,
+      })
+      if (!r.ok) return setSubmitError(r.error)
+      setAmount('')
+      setReference('')
+      toast(r.message)
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -59,6 +76,7 @@ function PaymentForm() {
             setAmount('')
           }}
         >
+          {data.members.length === 0 && <option value="">Sin miembros registrados</option>}
           {data.members.map((m) => <option key={m.id} value={m.id}>{m.number} · {m.name}</option>)}
         </SelectField>
 
@@ -151,7 +169,9 @@ function PaymentForm() {
             <XCircle className="size-4" /> {submitError}
           </p>
         )}
-        <Button type="submit" icon={Wallet} className="w-full" disabled={!valid}>Registrar abono</Button>
+        <Button type="submit" icon={Wallet} className="w-full" disabled={!valid || submitting}>
+          {submitting ? 'Registrando…' : 'Registrar abono'}
+        </Button>
       </form>
     </Card>
   )

@@ -7,7 +7,7 @@ import { DataTable, MobileRow } from '../../components/ui/DataTable'
 import { MoneyField, Segmented, SelectField, TextField } from '../../components/ui/Field'
 import { Kpi, KpiGrid } from '../../components/ui/Kpi'
 import { Modal } from '../../components/ui/Modal'
-import { balancesByMember, buildChargeViews } from '../../domain/ledger'
+import { balancesByMember } from '../../domain/ledger'
 import type { Member } from '../../domain/types'
 import { centsToInput, cx, fmtDate, fmtMoney, normalize, parseMoney } from '../../lib/format'
 import { Link } from '../../lib/router'
@@ -19,18 +19,28 @@ function MemberForm({ member, onDone }: { member?: Member; onDone: () => void })
   const toast = useToast()
   const [name, setName] = useState(member?.name ?? '')
   const [email, setEmail] = useState(member?.email ?? '')
+  const [password, setPassword] = useState('')
   const [fee, setFee] = useState(member ? centsToInput(member.monthlyFee) : '650.00')
   const [active, setActive] = useState<'si' | 'no'>(member?.active === false ? 'no' : 'si')
   const [error, setError] = useState<string | null>(null)
+  const [submitting, setSubmitting] = useState(false)
 
-  const submit = (e: FormEvent) => {
+  const submit = async (e: FormEvent) => {
     e.preventDefault()
     const cents = parseMoney(fee)
     if (cents === null) return setError('La cuota no es un monto válido.')
-    const r = member ? updateMember(member.id, { monthlyFee: cents, active: active === 'si' }) : addMember({ name, email, monthlyFee: cents })
-    if (!r.ok) return setError(r.error)
-    toast(r.message)
-    onDone()
+    setSubmitting(true)
+    setError(null)
+    try {
+      const r = member
+        ? await updateMember(member.id, { monthlyFee: cents, active: active === 'si' })
+        : await addMember({ name, email, monthlyFee: cents, password: password || undefined })
+      if (!r.ok) return setError(r.error)
+      toast(r.message)
+      onDone()
+    } finally {
+      setSubmitting(false)
+    }
   }
 
   return (
@@ -44,6 +54,14 @@ function MemberForm({ member, onDone }: { member?: Member; onDone: () => void })
         <>
           <TextField label="Nombre completo" value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" required />
           <TextField label="Correo electrónico" type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="off" required />
+          <TextField
+            label="Contraseña inicial (opcional)"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            placeholder="Mínimo 8 caracteres (letras, números y símbolo)"
+            autoComplete="new-password"
+          />
         </>
       )}
       <MoneyField label="Cuota mensual ordinaria" value={fee} onChange={(e) => setFee(e.target.value)} hint="Se usará al generar las cuotas de cada periodo." />
@@ -52,21 +70,23 @@ function MemberForm({ member, onDone }: { member?: Member; onDone: () => void })
       )}
       {error && <p className="text-sm font-medium text-danger-fg" role="alert">{error}</p>}
       <div className="flex flex-col-reverse gap-2 pt-2 sm:flex-row sm:justify-end">
-        <Button variant="secondary" onClick={onDone}>Cancelar</Button>
-        <Button type="submit">{member ? 'Guardar cambios' : 'Registrar miembro'}</Button>
+        <Button variant="secondary" onClick={onDone} disabled={submitting}>Cancelar</Button>
+        <Button type="submit" disabled={submitting}>
+          {submitting ? 'Guardando…' : member ? 'Guardar cambios' : 'Registrar miembro'}
+        </Button>
       </div>
     </form>
   )
 }
 
 export default function Members() {
-  const { data } = useAdminFinance()
+  const { data, chargeViews } = useAdminFinance()
   const [q, setQ] = useState('')
   const [status, setStatus] = useState('todos')
   const [debt, setDebt] = useState('todas')
   const [editing, setEditing] = useState<Member | 'new' | null>(null)
 
-  const balances = useMemo(() => balancesByMember(buildChargeViews(data)), [data])
+  const balances = useMemo(() => balancesByMember(chargeViews), [chargeViews])
   const rows = data.members
     .filter((m) => {
       const s = normalize(q)
