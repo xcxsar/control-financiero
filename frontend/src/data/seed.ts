@@ -1,8 +1,8 @@
 import type { Charge, Expense, FinanceData, Member, Payment, PaymentMethod } from '../domain/types'
 import { monthName, pad } from '../lib/format'
 
-/** Datos de demostración deterministas (año 2026, corte al 13 de diciembre). */
-export const DATA_VERSION = 1
+/** Datos de demostración deterministas (año 2026, histórico julio–noviembre). */
+export const DATA_VERSION = 2
 const ADMIN = 'Mariana González'
 
 function mulberry32(seed: number) {
@@ -43,7 +43,8 @@ export function buildSeed(): FinanceData {
   const payments: Payment[] = []
   const expenses: Expense[] = []
   const Y = 2026
-  const LAST_DAY = 13 // los datos de diciembre llegan al día 13
+  // Histórico: julio a noviembre (sin datos de diciembre)
+  const MONTHS = [7, 8, 9, 10, 11] as const
 
   const ts = (mo: number, d: number, fixed?: string) =>
     `${Y}-${pad(mo)}-${pad(d)}T${fixed ?? `${pad(int(8, 19))}:${pad(int(0, 59))}:${pad(int(0, 59))}`}`
@@ -79,10 +80,10 @@ export function buildSeed(): FinanceData {
     return charge
   }
 
-  // --------- Cuotas ordinarias ene–dic ----------
-  for (let mo = 1; mo <= 12; mo++) {
+  // --------- Cuotas ordinarias jul–nov ----------
+  for (const mo of MONTHS) {
     for (const m of SEED_MEMBERS) {
-      if (m.id === 'm07' && mo > 9) continue // dado de baja en octubre
+      if (m.id === 'm07' && mo > 9) continue // dado de baja en octubre (sin cargos posteriores)
       const fee = m.monthlyFee / 100
       const c = addCharge(
         {
@@ -99,37 +100,35 @@ export function buildSeed(): FinanceData {
       )
 
       if (m.id === 'm04') {
-        // Laura Méndez — coincide con el diseño de Figma
+        // Laura Méndez — historial con parcialidad en octubre
         if (mo <= 9) pay(c, fee, ts(mo, int(2, 10)))
         else if (mo === 10) {
           pay(c, 300, ts(10, 2, '08:47:15'), 'Transferencia', 'SPEI 7520114')
           pay(c, 350, ts(10, 14, '12:05:41'), 'Tarjeta', 'Aut. 330981')
         } else if (mo === 11) pay(c, 650, ts(11, 8, '19:30:02'), 'Efectivo', 'Caja 01')
-        else pay(c, 300, ts(12, 5, '09:12:37'), 'Transferencia', 'SPEI 7712450')
         continue
       }
       if (m.id === 'm07') {
-        if (mo <= 7) pay(c, fee, ts(mo, int(2, 12)))
+        // baja operativa: pagó jul-ago, parcial en sep, nada en oct-nov
+        if (mo <= 8) pay(c, fee, ts(mo, int(2, 12)))
+        else if (mo === 9) pay(c, 300, ts(9, 15, '16:10:00'), 'Efectivo', 'Caja 01')
         continue
       }
-      if (m.id === 'm08' && mo === 12) {
-        pay(c, fee, ts(12, 13, '10:42:18'), 'Transferencia', 'SPEI 7781203')
+      if (m.id === 'm05' && mo === 11) {
+        // noviembre pendiente para este miembro
+        continue
+      }
+      if (m.id === 'm08' && mo === 11) {
+        pay(c, 250, ts(11, 12, '10:00:00'), 'Transferencia', 'SPEI 780011')
         continue
       }
       const r = rng()
-      if (mo < 12) {
-        if (r < 0.8) pay(c, fee, ts(mo, int(1, 12)))
-        else if (mo === 11 && r > 0.94) pay(c, 300, ts(mo, int(3, 20)))
-        else {
-          const first = 300
-          const d1 = int(1, 12)
-          pay(c, first, ts(mo, d1))
-          pay(c, fee - first, ts(mo, int(d1 + 1, 27)))
-        }
-      } else {
-        if (r < 0.55) pay(c, fee, ts(12, int(1, LAST_DAY)))
-        else if (r < 0.75) pay(c, 300, ts(12, int(2, LAST_DAY)))
-        // resto: pendiente
+      if (r < 0.85) pay(c, fee, ts(mo, int(1, 12)))
+      else {
+        const first = 300
+        const d1 = int(1, 12)
+        pay(c, first, ts(mo, d1))
+        pay(c, fee - first, ts(mo, int(d1 + 1, 27)))
       }
     }
   }
@@ -137,39 +136,31 @@ export function buildSeed(): FinanceData {
   // --------- Cargos extraordinarios ----------
   for (const m of SEED_MEMBERS) {
     const c = addCharge(
-      { memberId: m.id, type: 'EXTRAORDINARIA', concept: 'Certificación anual 2026', category: 'Certificación', amount: 120000, issuedAt: '2026-03-15', dueDate: '2026-04-15' },
+      { memberId: m.id, type: 'EXTRAORDINARIA', concept: 'Certificación anual 2026', category: 'Certificación', amount: 120000, issuedAt: '2026-07-15', dueDate: '2026-08-15' },
       'extra',
     )
-    if (m.id === 'm04') pay(c, 1200, ts(3, 20, '11:15:09'), 'Transferencia', 'SPEI 7120334')
-    else if (m.id === 'm05') pay(c, 600, ts(4, 2))
-    else if (m.id !== 'm07') pay(c, 1200, ts(int(3, 4), int(16, 28)))
-  }
-  for (const id of ['m04', 'm05', 'm09']) {
-    const c = addCharge(
-      { memberId: id, type: 'EXTRAORDINARIA', concept: 'Multa por inasistencia a asamblea', category: 'Multa', amount: 15000, issuedAt: '2026-11-20', dueDate: '2026-12-20' },
-      'extra',
-    )
-    if (id === 'm09') pay(c, 150, ts(11, 27))
+    if (m.id === 'm04') pay(c, 1200, ts(8, 10, '11:15:09'), 'Transferencia', 'SPEI 7120334')
+    else if (m.id === 'm05') pay(c, 600, ts(8, 20, '09:30:00'), 'Efectivo', 'Caja 01')
+    else if (m.id !== 'm07') pay(c, 1200, ts(8, int(8, 20)))
   }
   for (const m of SEED_MEMBERS.filter((x) => x.active)) {
     const c = addCharge(
-      { memberId: m.id, type: 'EXTRAORDINARIA', concept: 'Cena anual de fin de año', category: 'Evento', amount: 45000, issuedAt: '2026-12-01', dueDate: '2026-12-18' },
+      { memberId: m.id, type: 'EXTRAORDINARIA', concept: 'Cuota extraordinaria de mantenimiento', category: 'Mantenimiento', amount: 80000, issuedAt: '2026-09-05', dueDate: '2026-09-30' },
       'extra',
     )
-    if (m.id === 'm01') pay(c, 225, ts(12, 12, '12:40:09'), 'Tarjeta', 'Aut. 482915')
-    if (m.id === 'm02' || m.id === 'm06') pay(c, 450, ts(12, int(3, 11)))
+    if (m.id === 'm08') pay(c, 400, ts(9, 25, '14:30:00'), 'Tarjeta', 'Aut. 880008')
+    else if (['m01', 'm02', 'm03', 'm04', 'm06'].includes(m.id)) pay(c, 800, ts(9, int(12, 22)))
   }
 
-  // --------- Egresos ----------
+  // --------- Egresos (jul–nov) ----------
   const exp = (mo: number, day: number, concept: string, category: string, amount: number, folio: string, method: PaymentMethod = 'Transferencia') => {
-    if (mo === 12 && day > LAST_DAY) return
     const date = `${Y}-${pad(mo)}-${pad(day)}`
     expenses.push({
       id: `e-${++seq.expense}`, folio, concept, category, date, amount: Math.round(amount * 100), method,
       createdAt: `${date}T${pad(int(9, 18))}:${pad(int(0, 59))}:${pad(int(0, 59))}`, registeredBy: ADMIN,
     })
   }
-  for (let mo = 1; mo <= 12; mo++) {
+  for (const mo of MONTHS) {
     const mes = monthName(mo - 1)
     exp(mo, 3, 'Apoyo a personal de limpieza', 'Honorarios y nómina', 2000, `NOM-${pad(mo)}A`, 'Efectivo')
     exp(mo, 9, 'Servicio de internet y telefonía', 'Servicios', 690, `FAC-A ${10000 + mo * 17}`)
@@ -177,11 +168,9 @@ export function buildSeed(): FinanceData {
     exp(mo, 13, 'Pago de energía eléctrica (CFE)', 'Servicios', int(1500, 2100), `CFE-${Y}${pad(mo)}`)
     if (rng() < 0.6) exp(mo, int(4, 12), 'Papelería y consumibles de oficina', 'Papelería', int(250, 900), `FAC-C ${7600 + mo * 11}`, 'Tarjeta')
   }
-  exp(2, 18, 'Mantenimiento de jardinería', 'Mantenimiento', 2400, 'REC-0412', 'Efectivo')
-  exp(5, 22, 'Pintura de fachada', 'Mantenimiento', 8900, 'FAC-D 3310')
-  exp(8, 7, 'Reparación de bomba de agua', 'Mantenimiento', 4350, 'REC-0498')
-  exp(12, 8, 'Impermeabilización de azotea (anticipo)', 'Mantenimiento', 9500, 'REC-0551')
-  exp(12, 11, 'Reparación de portón principal', 'Mantenimiento', 5800, 'REC-0559', 'Efectivo')
+  exp(8, 18, 'Mantenimiento de jardinería', 'Mantenimiento', 2400, 'REC-0412', 'Efectivo')
+  exp(9, 22, 'Reparación de luminarias', 'Mantenimiento', 980, 'REC-0498', 'Efectivo')
+  exp(11, 20, 'Impermeabilización de azotea (anticipo)', 'Mantenimiento', 4500, 'REC-0551')
 
   return {
     version: DATA_VERSION,
@@ -189,7 +178,7 @@ export function buildSeed(): FinanceData {
     charges,
     payments,
     expenses,
-    opening: { amount: 12000000, date: '2025-12-31' },
+    opening: { amount: 12000000, date: '2026-06-30' },
     seq,
   }
 }
