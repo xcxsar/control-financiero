@@ -1,0 +1,1080 @@
+{
+  "checks": [
+    {
+      "step": 1,
+      "desc": "saldo_inicial",
+      "expected": "800.00",
+      "obtained": "800",
+      "ok": true
+    },
+    {
+      "step": 2,
+      "desc": "ingresos_periodo",
+      "expected": "950.00",
+      "obtained": "950",
+      "ok": true
+    },
+    {
+      "step": 3,
+      "desc": "egresos_periodo",
+      "expected": "200.00",
+      "obtained": "200",
+      "ok": true
+    },
+    {
+      "step": 4,
+      "desc": "flujo_neto",
+      "expected": "750.00",
+      "obtained": "750",
+      "ok": true
+    },
+    {
+      "step": 5,
+      "desc": "saldo_final",
+      "expected": "1550.00",
+      "obtained": "1550",
+      "ok": true
+    },
+    {
+      "step": 6,
+      "desc": "by_method",
+      "expected": "EFECTIVO 500.00, TRANSFERENCIA 300.00, TARJETA 150.00",
+      "obtained": "{'EFECTIVO': Decimal('500'), 'TRANSFERENCIA': Decimal('300'), 'TARJETA': Decimal('150')}",
+      "ok": true
+    },
+    {
+      "step": 7,
+      "desc": "Corte 01–17 dic",
+      "expected": "inicial 1550.00, ingresos 400.00, egresos 90.00, final 1860.00",
+      "obtained": "inicial 1550, ingresos 400, egresos 90, final 1860",
+      "ok": true
+    },
+    {
+      "step": 8,
+      "desc": "Fondo global",
+      "expected": "2350.00 / 490.00 / 1860.00",
+      "obtained": "2350 / 490 / 1860",
+      "ok": true
+    },
+    {
+      "step": 9,
+      "desc": "Guardar corte de noviembre",
+      "expected": "201; 800 / 950 / 200 / 1550",
+      "obtained": "201; 800 / 950 / 200 / 1550",
+      "ok": true
+    },
+    {
+      "step": 11,
+      "desc": "Rango invertido",
+      "expected": "400",
+      "obtained": "400 la fecha inicial no puede ser posterior a la final",
+      "ok": true
+    },
+    {
+      "step": 12,
+      "desc": "Fecha final futura",
+      "expected": "400",
+      "obtained": "400 la fecha final no puede ser posterior a hoy",
+      "ok": true
+    },
+    {
+      "step": 13,
+      "desc": "Formato de fecha inválido",
+      "expected": "400",
+      "obtained": "400 fecha inicial inválida (usa formato YYYY-MM-DD)",
+      "ok": true
+    }
+  ],
+  "log": [
+    {
+      "note": "login cesar.beltran@controlfinanciero.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "cesar.beltran@controlfinanciero.local",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 1,
+          "numero_socio": null,
+          "nombre_completo": "César David Beltrán Loredo",
+          "correo": "cesar.beltran@controlfinanciero.local",
+          "rol": "ADMIN",
+          "cuota_mensual_base": "0",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "ids de socios",
+      "method": "GET",
+      "path": "/members",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "correo": "omar.delangel@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "correo": "raymundo.sanchez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "correo": "tomas.cazarez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "correo": "emmanuel.santos@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "correo": "mariana.bernal@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "correo": "noe.luque@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "correo": "rosa.lopez@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        }
+      ]
+    },
+    {
+      "note": "cargo Aportación 2026-10-15",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación 2026-10-15",
+        "categoria": "Evento",
+        "monto_total": "1000.00",
+        "fecha_emision": "2026-10-15",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 2
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación 2026-10-15",
+          "categoria": "Evento",
+          "monto_total": "1000",
+          "monto_pagado": "0",
+          "saldo_pendiente": "1000",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-10-15",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "pago 2026-10-15 10:00:00",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "1000.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 1,
+            "monto_abonado": "1000.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 1,
+        "recibo": "R-1",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:46:05.908748Z",
+        "monto_total_recibido": "1000",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 1,
+            "id_pago": 1,
+            "id_cargo": 1,
+            "folio_cargo": "X-00001",
+            "concepto": "Aportación 2026-10-15",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "1000"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cargo Aportación 2026-11-01",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación 2026-11-01",
+        "categoria": "Evento",
+        "monto_total": "500.00",
+        "fecha_emision": "2026-11-01",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 3
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 2,
+          "folio": "X-00002",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación 2026-11-01",
+          "categoria": "Evento",
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-11-01",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "pago 2026-11-01 00:00:00",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 3,
+        "monto_total_recibido": "500.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "500.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 2,
+        "recibo": "R-2",
+        "id_usuario": 3,
+        "numero_socio": "0002",
+        "nombre_completo": "Omar Del Angel Villa",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:46:06.065991Z",
+        "monto_total_recibido": "500",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 2,
+            "id_pago": 2,
+            "id_cargo": 2,
+            "folio_cargo": "X-00002",
+            "concepto": "Aportación 2026-11-01",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "500"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cargo Aportación 2026-11-15",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación 2026-11-15",
+        "categoria": "Evento",
+        "monto_total": "300.00",
+        "fecha_emision": "2026-11-15",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 2
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 3,
+          "folio": "X-00003",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación 2026-11-15",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "0",
+          "saldo_pendiente": "300",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-11-15",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "pago 2026-11-15 12:30:00",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "300.00",
+        "metodo_pago": "TRANSFERENCIA",
+        "referencia": "SPEI 1115-01",
+        "detalles": [
+          {
+            "id_cargo": 3,
+            "monto_abonado": "300.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 3,
+        "recibo": "R-3",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:46:06.195652Z",
+        "monto_total_recibido": "300",
+        "metodo_pago": "TRANSFERENCIA",
+        "referencia": "SPEI 1115-01",
+        "detalles": [
+          {
+            "id_detalle": 3,
+            "id_pago": 3,
+            "id_cargo": 3,
+            "folio_cargo": "X-00003",
+            "concepto": "Aportación 2026-11-15",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "300"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cargo Aportación 2026-11-30",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación 2026-11-30",
+        "categoria": "Evento",
+        "monto_total": "150.00",
+        "fecha_emision": "2026-11-30",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 3
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 4,
+          "folio": "X-00004",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación 2026-11-30",
+          "categoria": "Evento",
+          "monto_total": "150",
+          "monto_pagado": "0",
+          "saldo_pendiente": "150",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-11-30",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "pago 2026-11-30 23:59:00",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 3,
+        "monto_total_recibido": "150.00",
+        "metodo_pago": "TARJETA",
+        "referencia": "AUT 301159",
+        "detalles": [
+          {
+            "id_cargo": 4,
+            "monto_abonado": "150.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 4,
+        "recibo": "R-4",
+        "id_usuario": 3,
+        "numero_socio": "0002",
+        "nombre_completo": "Omar Del Angel Villa",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:46:06.312314Z",
+        "monto_total_recibido": "150",
+        "metodo_pago": "TARJETA",
+        "referencia": "AUT 301159",
+        "detalles": [
+          {
+            "id_detalle": 4,
+            "id_pago": 4,
+            "id_cargo": 4,
+            "folio_cargo": "X-00004",
+            "concepto": "Aportación 2026-11-30",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "150"
+          }
+        ]
+      }
+    },
+    {
+      "note": "cargo Aportación 2026-12-01",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación 2026-12-01",
+        "categoria": "Evento",
+        "monto_total": "400.00",
+        "fecha_emision": "2026-12-01",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 2
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 5,
+          "folio": "X-00005",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación 2026-12-01",
+          "categoria": "Evento",
+          "monto_total": "400",
+          "monto_pagado": "0",
+          "saldo_pendiente": "400",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "pago 2026-12-01 00:00:00",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "400.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 5,
+            "monto_abonado": "400.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 5,
+        "recibo": "R-5",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:46:06.427814Z",
+        "monto_total_recibido": "400",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 5,
+            "id_pago": 5,
+            "id_cargo": 5,
+            "folio_cargo": "X-00005",
+            "concepto": "Aportación 2026-12-01",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "400"
+          }
+        ]
+      }
+    },
+    {
+      "note": "egreso 2026-10-20",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Mantenimiento octubre",
+        "categoria": "Servicios",
+        "monto": "200.00",
+        "fecha_egreso": "2026-10-20",
+        "comprobante_ref": "FAC-1020",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 201,
+      "response": {
+        "id_egreso": 1,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "concepto": "Mantenimiento octubre",
+        "categoria": "Servicios",
+        "monto": "200",
+        "fecha_egreso": "2026-10-20T12:00:00Z",
+        "comprobante_ref": "FAC-1020",
+        "metodo_pago": "TRANSFERENCIA"
+      }
+    },
+    {
+      "note": "egreso 2026-11-10",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Papelería noviembre",
+        "categoria": "Servicios",
+        "monto": "120.00",
+        "fecha_egreso": "2026-11-10",
+        "comprobante_ref": "FAC-1110",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 201,
+      "response": {
+        "id_egreso": 2,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "concepto": "Papelería noviembre",
+        "categoria": "Servicios",
+        "monto": "120",
+        "fecha_egreso": "2026-11-10T12:00:00Z",
+        "comprobante_ref": "FAC-1110",
+        "metodo_pago": "TRANSFERENCIA"
+      }
+    },
+    {
+      "note": "egreso 2026-11-30",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Limpieza fin de mes",
+        "categoria": "Servicios",
+        "monto": "80.00",
+        "fecha_egreso": "2026-11-30",
+        "comprobante_ref": "FAC-1130",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 201,
+      "response": {
+        "id_egreso": 3,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "concepto": "Limpieza fin de mes",
+        "categoria": "Servicios",
+        "monto": "80",
+        "fecha_egreso": "2026-11-30T12:00:00Z",
+        "comprobante_ref": "FAC-1130",
+        "metodo_pago": "TRANSFERENCIA"
+      }
+    },
+    {
+      "note": "egreso 2026-12-02",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Agua diciembre",
+        "categoria": "Servicios",
+        "monto": "90.00",
+        "fecha_egreso": "2026-12-02",
+        "comprobante_ref": "FAC-1202",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 201,
+      "response": {
+        "id_egreso": 4,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "concepto": "Agua diciembre",
+        "categoria": "Servicios",
+        "monto": "90",
+        "fecha_egreso": "2026-12-02T12:00:00Z",
+        "comprobante_ref": "FAC-1202",
+        "metodo_pago": "TRANSFERENCIA"
+      }
+    },
+    {
+      "note": "corte noviembre",
+      "method": "GET",
+      "path": "/cash-cuts/calculate?fecha_inicio=2026-11-01&fecha_fin=2026-11-30",
+      "request": null,
+      "status": 200,
+      "response": {
+        "fecha_inicio": "2026-11-01",
+        "fecha_fin": "2026-11-30",
+        "saldo_inicial": "800",
+        "ingresos_periodo": "950",
+        "egresos_periodo": "200",
+        "flujo_neto": "750",
+        "saldo_final": "1550",
+        "incomes": [
+          {
+            "id_detalle": 2,
+            "id_pago": 2,
+            "recibo": "R-2",
+            "fecha_pago": "2026-11-01T00:00:00Z",
+            "id_usuario": 3,
+            "numero_socio": "0002",
+            "nombre_completo": "Omar Del Angel Villa",
+            "id_cargo": 2,
+            "concepto": "Aportación 2026-11-01",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "metodo_pago": "EFECTIVO",
+            "referencia": "Caja 01",
+            "monto": "500"
+          },
+          {
+            "id_detalle": 3,
+            "id_pago": 3,
+            "recibo": "R-3",
+            "fecha_pago": "2026-11-15T12:30:00Z",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "id_cargo": 3,
+            "concepto": "Aportación 2026-11-15",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "metodo_pago": "TRANSFERENCIA",
+            "referencia": "SPEI 1115-01",
+            "monto": "300"
+          },
+          {
+            "id_detalle": 4,
+            "id_pago": 4,
+            "recibo": "R-4",
+            "fecha_pago": "2026-11-30T23:59:00Z",
+            "id_usuario": 3,
+            "numero_socio": "0002",
+            "nombre_completo": "Omar Del Angel Villa",
+            "id_cargo": 4,
+            "concepto": "Aportación 2026-11-30",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "metodo_pago": "TARJETA",
+            "referencia": "AUT 301159",
+            "monto": "150"
+          }
+        ],
+        "expenses": [
+          {
+            "id_egreso": 2,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Papelería noviembre",
+            "categoria": "Servicios",
+            "monto": "120",
+            "fecha_egreso": "2026-11-10T12:00:00Z",
+            "comprobante_ref": "FAC-1110",
+            "metodo_pago": "TRANSFERENCIA"
+          },
+          {
+            "id_egreso": 3,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Limpieza fin de mes",
+            "categoria": "Servicios",
+            "monto": "80",
+            "fecha_egreso": "2026-11-30T12:00:00Z",
+            "comprobante_ref": "FAC-1130",
+            "metodo_pago": "TRANSFERENCIA"
+          }
+        ],
+        "by_method": [
+          {
+            "key": "EFECTIVO",
+            "label": "Efectivo",
+            "count": 1,
+            "amount": "500"
+          },
+          {
+            "key": "TRANSFERENCIA",
+            "label": "Transferencia",
+            "count": 1,
+            "amount": "300"
+          },
+          {
+            "key": "TARJETA",
+            "label": "Tarjeta",
+            "count": 1,
+            "amount": "150"
+          }
+        ],
+        "by_type": [
+          {
+            "key": "EXTRAORDINARIO",
+            "label": "Cargos extraordinarios",
+            "count": 3,
+            "amount": "950"
+          }
+        ],
+        "by_category": [
+          {
+            "key": "Servicios",
+            "label": "Servicios",
+            "count": 2,
+            "amount": "200"
+          }
+        ],
+        "by_member": [
+          {
+            "key": "3",
+            "label": "0002 · Omar Del Angel Villa",
+            "count": 2,
+            "amount": "650"
+          },
+          {
+            "key": "2",
+            "label": "0001 · Paola García Félix",
+            "count": 1,
+            "amount": "300"
+          }
+        ],
+        "by_concept": [
+          {
+            "key": "Aportación 2026-11-01",
+            "label": "Aportación 2026-11-01",
+            "count": 1,
+            "amount": "500"
+          },
+          {
+            "key": "Aportación 2026-11-15",
+            "label": "Aportación 2026-11-15",
+            "count": 1,
+            "amount": "300"
+          },
+          {
+            "key": "Aportación 2026-11-30",
+            "label": "Aportación 2026-11-30",
+            "count": 1,
+            "amount": "150"
+          }
+        ]
+      }
+    },
+    {
+      "note": "by_method",
+      "response": [
+        {
+          "key": "EFECTIVO",
+          "label": "Efectivo",
+          "count": 1,
+          "amount": "500"
+        },
+        {
+          "key": "TRANSFERENCIA",
+          "label": "Transferencia",
+          "count": 1,
+          "amount": "300"
+        },
+        {
+          "key": "TARJETA",
+          "label": "Tarjeta",
+          "count": 1,
+          "amount": "150"
+        }
+      ]
+    },
+    {
+      "note": "corte diciembre",
+      "method": "GET",
+      "path": "/cash-cuts/calculate?fecha_inicio=2026-12-01&fecha_fin=2026-12-17",
+      "request": null,
+      "status": 200,
+      "response": {
+        "fecha_inicio": "2026-12-01",
+        "fecha_fin": "2026-12-17",
+        "saldo_inicial": "1550",
+        "ingresos_periodo": "400",
+        "egresos_periodo": "90",
+        "flujo_neto": "310",
+        "saldo_final": "1860",
+        "incomes": [
+          {
+            "id_detalle": 5,
+            "id_pago": 5,
+            "recibo": "R-5",
+            "fecha_pago": "2026-12-01T00:00:00Z",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "id_cargo": 5,
+            "concepto": "Aportación 2026-12-01",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "metodo_pago": "EFECTIVO",
+            "referencia": "Caja 01",
+            "monto": "400"
+          }
+        ],
+        "expenses": [
+          {
+            "id_egreso": 4,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Agua diciembre",
+            "categoria": "Servicios",
+            "monto": "90",
+            "fecha_egreso": "2026-12-02T12:00:00Z",
+            "comprobante_ref": "FAC-1202",
+            "metodo_pago": "TRANSFERENCIA"
+          }
+        ],
+        "by_method": [
+          {
+            "key": "EFECTIVO",
+            "label": "Efectivo",
+            "count": 1,
+            "amount": "400"
+          }
+        ],
+        "by_type": [
+          {
+            "key": "EXTRAORDINARIO",
+            "label": "Cargos extraordinarios",
+            "count": 1,
+            "amount": "400"
+          }
+        ],
+        "by_category": [
+          {
+            "key": "Servicios",
+            "label": "Servicios",
+            "count": 1,
+            "amount": "90"
+          }
+        ],
+        "by_member": [
+          {
+            "key": "2",
+            "label": "0001 · Paola García Félix",
+            "count": 1,
+            "amount": "400"
+          }
+        ],
+        "by_concept": [
+          {
+            "key": "Aportación 2026-12-01",
+            "label": "Aportación 2026-12-01",
+            "count": 1,
+            "amount": "400"
+          }
+        ]
+      }
+    },
+    {
+      "note": "fondo global",
+      "method": "GET",
+      "path": "/expenses",
+      "request": null,
+      "status": 200,
+      "response": {
+        "global": {
+          "total_ingresos": "2350",
+          "total_egresos": "490",
+          "saldo_acumulado_global": "1860",
+          "pagos_count": 5,
+          "egresos_count": 4,
+          "adeudo_por_cobrar": "0",
+          "cargos_abiertos_count": 0
+        },
+        "expenses": [
+          {
+            "id_egreso": 4,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Agua diciembre",
+            "categoria": "Servicios",
+            "monto": "90",
+            "fecha_egreso": "2026-12-02T12:00:00Z",
+            "comprobante_ref": "FAC-1202",
+            "metodo_pago": "TRANSFERENCIA"
+          },
+          {
+            "id_egreso": 3,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Limpieza fin de mes",
+            "categoria": "Servicios",
+            "monto": "80",
+            "fecha_egreso": "2026-11-30T12:00:00Z",
+            "comprobante_ref": "FAC-1130",
+            "metodo_pago": "TRANSFERENCIA"
+          },
+          {
+            "id_egreso": 2,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Papelería noviembre",
+            "categoria": "Servicios",
+            "monto": "120",
+            "fecha_egreso": "2026-11-10T12:00:00Z",
+            "comprobante_ref": "FAC-1110",
+            "metodo_pago": "TRANSFERENCIA"
+          },
+          {
+            "id_egreso": 1,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Mantenimiento octubre",
+            "categoria": "Servicios",
+            "monto": "200",
+            "fecha_egreso": "2026-10-20T12:00:00Z",
+            "comprobante_ref": "FAC-1020",
+            "metodo_pago": "TRANSFERENCIA"
+          }
+        ]
+      }
+    },
+    {
+      "note": "guardar corte",
+      "method": "POST",
+      "path": "/cash-cuts",
+      "request": {
+        "fecha_inicio": "2026-11-01",
+        "fecha_fin": "2026-11-30",
+        "observaciones": "Corte de noviembre 2026"
+      },
+      "status": 201,
+      "response": {
+        "id_corte": 1,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_inicio": "2026-11-01T00:00:00Z",
+        "fecha_fin": "2026-11-30T23:59:59Z",
+        "saldo_inicial": "800",
+        "ingresos_periodo": "950",
+        "egresos_periodo": "200",
+        "saldo_final": "1550",
+        "fecha_cierre": "2026-12-18T06:46:06.559797Z",
+        "observaciones": "Corte de noviembre 2026"
+      }
+    },
+    {
+      "note": "listar cortes",
+      "method": "GET",
+      "path": "/cash-cuts",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_corte": 1,
+          "registrado_por": 1,
+          "registrado_por_nombre": "César David Beltrán Loredo",
+          "fecha_inicio": "2026-11-01T00:00:00Z",
+          "fecha_fin": "2026-11-30T23:59:59Z",
+          "saldo_inicial": "800",
+          "ingresos_periodo": "950",
+          "egresos_periodo": "200",
+          "saldo_final": "1550",
+          "fecha_cierre": "2026-12-18T06:46:06.559797Z",
+          "observaciones": "Corte de noviembre 2026"
+        }
+      ]
+    },
+    {
+      "note": "rango invertido",
+      "method": "GET",
+      "path": "/cash-cuts/calculate?fecha_inicio=2026-11-30&fecha_fin=2026-11-01",
+      "request": null,
+      "status": 400,
+      "response": {
+        "error": "la fecha inicial no puede ser posterior a la final"
+      }
+    },
+    {
+      "note": "fecha futura",
+      "method": "GET",
+      "path": "/cash-cuts/calculate?fecha_inicio=2026-12-01&fecha_fin=2026-12-18",
+      "request": null,
+      "status": 400,
+      "response": {
+        "error": "la fecha final no puede ser posterior a hoy"
+      }
+    },
+    {
+      "note": "formato inválido",
+      "method": "GET",
+      "path": "/cash-cuts/calculate?fecha_inicio=01-11-2026&fecha_fin=2026-11-30",
+      "request": null,
+      "status": 400,
+      "response": {
+        "error": "fecha inicial inválida (usa formato YYYY-MM-DD)"
+      }
+    }
+  ]
+}

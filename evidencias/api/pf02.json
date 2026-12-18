@@ -1,0 +1,693 @@
+{
+  "checks": [
+    {
+      "step": 1,
+      "desc": "Fondo inicial",
+      "expected": "400.00 / 0.00 / 400.00",
+      "obtained": "400 / 0 / 400",
+      "ok": true
+    },
+    {
+      "step": 2,
+      "desc": "Egreso de 150.00",
+      "expected": "201",
+      "obtained": "201",
+      "ok": true
+    },
+    {
+      "step": 3,
+      "desc": "Fondo tras egreso",
+      "expected": "400.00 / 150.00 / 250.00",
+      "obtained": "400 / 150 / 250",
+      "ok": true
+    },
+    {
+      "step": 4,
+      "desc": "Egreso de 250.01 (fondo 250.00)",
+      "expected": "422; fondo sigue 250.00",
+      "obtained": "422 fondos insuficientes en el saldo acumulado global; fondo 250",
+      "ok": true
+    },
+    {
+      "step": 5,
+      "desc": "Egreso de exactamente 250.00",
+      "expected": "201; fondo 0.00",
+      "obtained": "201; fondo 0",
+      "ok": true
+    },
+    {
+      "step": 6,
+      "desc": "Egreso de 0.01 con fondo 0.00",
+      "expected": "422",
+      "obtained": "422 fondos insuficientes en el saldo acumulado global",
+      "ok": true
+    },
+    {
+      "step": 7,
+      "desc": "Egreso con fecha futura",
+      "expected": "400",
+      "obtained": "400 la fecha del egreso no puede ser futura",
+      "ok": true
+    },
+    {
+      "step": 8,
+      "desc": "Socio intenta registrar egreso",
+      "expected": "403",
+      "obtained": "403",
+      "ok": true
+    },
+    {
+      "step": 9,
+      "desc": "Dashboard del admin",
+      "expected": "400.00 / 400.00 / 0.00",
+      "obtained": "400 / 400 / 0",
+      "ok": true
+    }
+  ],
+  "log": [
+    {
+      "note": "login cesar.beltran@controlfinanciero.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "cesar.beltran@controlfinanciero.local",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 1,
+          "numero_socio": null,
+          "nombre_completo": "César David Beltrán Loredo",
+          "correo": "cesar.beltran@controlfinanciero.local",
+          "rol": "ADMIN",
+          "cuota_mensual_base": "0",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "ids de socios",
+      "method": "GET",
+      "path": "/members",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "correo": "omar.delangel@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "correo": "raymundo.sanchez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "correo": "tomas.cazarez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "correo": "emmanuel.santos@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "correo": "mariana.bernal@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "correo": "noe.luque@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "correo": "rosa.lopez@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        }
+      ]
+    },
+    {
+      "note": "cargo Aportación fondo socio 1",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación fondo socio 1",
+        "categoria": "Evento",
+        "monto_total": "250.00",
+        "fecha_emision": "2026-12-17",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 2
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación fondo socio 1",
+          "categoria": "Evento",
+          "monto_total": "250",
+          "monto_pagado": "0",
+          "saldo_pendiente": "250",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "cargo Aportación fondo socio 2",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación fondo socio 2",
+        "categoria": "Evento",
+        "monto_total": "150.00",
+        "fecha_emision": "2026-12-17",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 3
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 2,
+          "folio": "X-00002",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación fondo socio 2",
+          "categoria": "Evento",
+          "monto_total": "150",
+          "monto_pagado": "0",
+          "saldo_pendiente": "150",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "pago socio 1",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "250.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 1,
+            "monto_abonado": "250.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 1,
+        "recibo": "R-1",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:45:30.368854Z",
+        "monto_total_recibido": "250",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 1,
+            "id_pago": 1,
+            "id_cargo": 1,
+            "folio_cargo": "X-00001",
+            "concepto": "Aportación fondo socio 1",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "250"
+          }
+        ]
+      }
+    },
+    {
+      "note": "pago socio 2",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 3,
+        "monto_total_recibido": "150.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "150.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 2,
+        "recibo": "R-2",
+        "id_usuario": 3,
+        "numero_socio": "0002",
+        "nombre_completo": "Omar Del Angel Villa",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:45:30.373701Z",
+        "monto_total_recibido": "150",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 2,
+            "id_pago": 2,
+            "id_cargo": 2,
+            "folio_cargo": "X-00002",
+            "concepto": "Aportación fondo socio 2",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "150"
+          }
+        ]
+      }
+    },
+    {
+      "note": "fondo paso 1",
+      "method": "GET",
+      "path": "/expenses",
+      "request": null,
+      "status": 200,
+      "response": {
+        "global": {
+          "total_ingresos": "400",
+          "total_egresos": "0",
+          "saldo_acumulado_global": "400",
+          "pagos_count": 2,
+          "egresos_count": 0,
+          "adeudo_por_cobrar": "0",
+          "cargos_abiertos_count": 0
+        },
+        "expenses": []
+      }
+    },
+    {
+      "note": "egreso 150",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Energía eléctrica",
+        "categoria": "Servicios",
+        "monto": "150.00",
+        "fecha_egreso": "2026-12-17",
+        "comprobante_ref": "CFE-1217",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 201,
+      "response": {
+        "id_egreso": 1,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "concepto": "Energía eléctrica",
+        "categoria": "Servicios",
+        "monto": "150",
+        "fecha_egreso": "2026-12-17T23:45:30.381045Z",
+        "comprobante_ref": "CFE-1217",
+        "metodo_pago": "TRANSFERENCIA"
+      }
+    },
+    {
+      "note": "fondo paso 3",
+      "method": "GET",
+      "path": "/expenses",
+      "request": null,
+      "status": 200,
+      "response": {
+        "global": {
+          "total_ingresos": "400",
+          "total_egresos": "150",
+          "saldo_acumulado_global": "250",
+          "pagos_count": 2,
+          "egresos_count": 1,
+          "adeudo_por_cobrar": "0",
+          "cargos_abiertos_count": 0
+        },
+        "expenses": [
+          {
+            "id_egreso": 1,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Energía eléctrica",
+            "categoria": "Servicios",
+            "monto": "150",
+            "fecha_egreso": "2026-12-17T23:45:30.381045Z",
+            "comprobante_ref": "CFE-1217",
+            "metodo_pago": "TRANSFERENCIA"
+          }
+        ]
+      }
+    },
+    {
+      "note": "egreso 250.01",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Compra de sillas",
+        "categoria": "Servicios",
+        "monto": "250.01",
+        "fecha_egreso": "2026-12-17",
+        "comprobante_ref": "FAC-0002",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 422,
+      "response": {
+        "error": "fondos insuficientes en el saldo acumulado global"
+      }
+    },
+    {
+      "note": "fondo tras rechazo",
+      "method": "GET",
+      "path": "/expenses",
+      "request": null,
+      "status": 200,
+      "response": {
+        "global": {
+          "total_ingresos": "400",
+          "total_egresos": "150",
+          "saldo_acumulado_global": "250",
+          "pagos_count": 2,
+          "egresos_count": 1,
+          "adeudo_por_cobrar": "0",
+          "cargos_abiertos_count": 0
+        },
+        "expenses": [
+          {
+            "id_egreso": 1,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Energía eléctrica",
+            "categoria": "Servicios",
+            "monto": "150",
+            "fecha_egreso": "2026-12-17T23:45:30.381045Z",
+            "comprobante_ref": "CFE-1217",
+            "metodo_pago": "TRANSFERENCIA"
+          }
+        ]
+      }
+    },
+    {
+      "note": "egreso 250 exacto",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Compra de sillas",
+        "categoria": "Servicios",
+        "monto": "250.00",
+        "fecha_egreso": "2026-12-17",
+        "comprobante_ref": "FAC-0003",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 201,
+      "response": {
+        "id_egreso": 2,
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "concepto": "Compra de sillas",
+        "categoria": "Servicios",
+        "monto": "250",
+        "fecha_egreso": "2026-12-17T23:45:30.392934Z",
+        "comprobante_ref": "FAC-0003",
+        "metodo_pago": "TRANSFERENCIA"
+      }
+    },
+    {
+      "note": "fondo en cero",
+      "method": "GET",
+      "path": "/expenses",
+      "request": null,
+      "status": 200,
+      "response": {
+        "global": {
+          "total_ingresos": "400",
+          "total_egresos": "400",
+          "saldo_acumulado_global": "0",
+          "pagos_count": 2,
+          "egresos_count": 2,
+          "adeudo_por_cobrar": "0",
+          "cargos_abiertos_count": 0
+        },
+        "expenses": [
+          {
+            "id_egreso": 2,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Compra de sillas",
+            "categoria": "Servicios",
+            "monto": "250",
+            "fecha_egreso": "2026-12-17T23:45:30.392934Z",
+            "comprobante_ref": "FAC-0003",
+            "metodo_pago": "TRANSFERENCIA"
+          },
+          {
+            "id_egreso": 1,
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "concepto": "Energía eléctrica",
+            "categoria": "Servicios",
+            "monto": "150",
+            "fecha_egreso": "2026-12-17T23:45:30.381045Z",
+            "comprobante_ref": "CFE-1217",
+            "metodo_pago": "TRANSFERENCIA"
+          }
+        ]
+      }
+    },
+    {
+      "note": "egreso con fondo 0",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Papelería",
+        "categoria": "Servicios",
+        "monto": "0.01",
+        "fecha_egreso": "2026-12-17",
+        "comprobante_ref": "FAC-0004",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 422,
+      "response": {
+        "error": "fondos insuficientes en el saldo acumulado global"
+      }
+    },
+    {
+      "note": "egreso fecha futura",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Papelería",
+        "categoria": "Servicios",
+        "monto": "10.00",
+        "fecha_egreso": "2026-12-18",
+        "comprobante_ref": "FAC-0005",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 400,
+      "response": {
+        "error": "la fecha del egreso no puede ser futura"
+      }
+    },
+    {
+      "note": "login 0001",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "0001",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "rol": "MIEMBRO",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "egreso como socio",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "Papelería",
+        "categoria": "Servicios",
+        "monto": "10.00",
+        "fecha_egreso": "2026-12-17",
+        "comprobante_ref": "FAC-0006",
+        "metodo_pago": "TRANSFERENCIA"
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "dashboard",
+      "method": "GET",
+      "path": "/admin/dashboard",
+      "request": null,
+      "status": 200,
+      "response": {
+        "global": {
+          "total_ingresos": "400",
+          "total_egresos": "400",
+          "saldo_acumulado_global": "0",
+          "pagos_count": 2,
+          "egresos_count": 2,
+          "adeudo_por_cobrar": "0",
+          "cargos_abiertos_count": 0
+        },
+        "monthly_flow": [
+          {
+            "period": "2026-07",
+            "income": "0",
+            "expense": "0"
+          },
+          {
+            "period": "2026-08",
+            "income": "0",
+            "expense": "0"
+          },
+          {
+            "period": "2026-09",
+            "income": "0",
+            "expense": "0"
+          },
+          {
+            "period": "2026-10",
+            "income": "0",
+            "expense": "0"
+          },
+          {
+            "period": "2026-11",
+            "income": "0",
+            "expense": "0"
+          },
+          {
+            "period": "2026-12",
+            "income": "400",
+            "expense": "400"
+          }
+        ],
+        "current_month": {
+          "period": "2026-12",
+          "total_count": 2,
+          "liquidado_count": 2,
+          "parcial_count": 0,
+          "pendiente_count": 0,
+          "por_cobrar": "0"
+        },
+        "recent_movements": [
+          {
+            "key": "e-2",
+            "kind": "EGRESO",
+            "fecha": "2026-12-17T23:45:30.392934Z",
+            "concepto": "Compra de sillas",
+            "detalle": "Servicios",
+            "metodo_pago": "TRANSFERENCIA",
+            "monto": "250"
+          },
+          {
+            "key": "e-1",
+            "kind": "EGRESO",
+            "fecha": "2026-12-17T23:45:30.381045Z",
+            "concepto": "Energía eléctrica",
+            "detalle": "Servicios",
+            "metodo_pago": "TRANSFERENCIA",
+            "monto": "150"
+          },
+          {
+            "key": "p-2",
+            "kind": "INGRESO",
+            "fecha": "2026-12-17T23:45:30.373701Z",
+            "concepto": "Aportación fondo socio 2",
+            "detalle": "0002 · Omar Del Angel Villa",
+            "metodo_pago": "EFECTIVO",
+            "monto": "150"
+          },
+          {
+            "key": "p-1",
+            "kind": "INGRESO",
+            "fecha": "2026-12-17T23:45:30.368854Z",
+            "concepto": "Aportación fondo socio 1",
+            "detalle": "0001 · Paola García Félix",
+            "metodo_pago": "EFECTIVO",
+            "monto": "250"
+          }
+        ]
+      }
+    }
+  ]
+}

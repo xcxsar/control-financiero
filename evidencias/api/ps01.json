@@ -1,0 +1,670 @@
+{
+  "checks": [
+    {
+      "step": 1,
+      "desc": "Admin crea cargos y abono",
+      "expected": "201 / 201 / 201",
+      "obtained": "201 / 201 / 201",
+      "ok": true
+    },
+    {
+      "step": 2,
+      "desc": "Login del Socio 1",
+      "expected": "200, rol MIEMBRO",
+      "obtained": "200, rol MIEMBRO",
+      "ok": true
+    },
+    {
+      "step": 3,
+      "desc": "GET /me/statement",
+      "expected": "200, solo su cargo de 500.00",
+      "obtained": "200, socio 0001, cargos ['500']",
+      "ok": true
+    },
+    {
+      "step": 4,
+      "desc": "GET /me/payments",
+      "expected": "200, 0 pagos",
+      "obtained": "200, 0 pagos",
+      "ok": true
+    },
+    {
+      "step": 5,
+      "desc": "GET /me/statement?id_usuario=socio2",
+      "expected": "200 con sus propios datos",
+      "obtained": "200, socio 0001, cargos ['500']",
+      "ok": true
+    },
+    {
+      "step": 6,
+      "desc": "GET /members/{socio2}/statement",
+      "expected": "403 sin datos",
+      "obtained": "403 {'error': 'no tienes permisos para realizar esta acción'}",
+      "ok": true
+    },
+    {
+      "step": 7,
+      "desc": "GET a rutas de admin",
+      "expected": "403 en todas",
+      "obtained": "[403, 403, 403, 403, 403, 403, 403, 403]",
+      "ok": true
+    },
+    {
+      "step": 8,
+      "desc": "POST/PATCH a rutas de admin",
+      "expected": "403 en todas, sin cambios en BD",
+      "obtained": "[403, 403, 403, 403, 403, 403, 403]; cargos=2, pagos=1",
+      "ok": true
+    },
+    {
+      "step": 9,
+      "desc": "Admin en GET /me/statement",
+      "expected": "403",
+      "obtained": "403",
+      "ok": true
+    },
+    {
+      "step": 10,
+      "desc": "Sin token",
+      "expected": "401",
+      "obtained": "401",
+      "ok": true
+    },
+    {
+      "step": 11,
+      "desc": "Token alterado (rol ADMIN / alg none)",
+      "expected": "401 / 401",
+      "obtained": "401 / 401",
+      "ok": true
+    },
+    {
+      "step": 12,
+      "desc": "Reusar access token tras logout",
+      "expected": "401",
+      "obtained": "logout 200, luego 401",
+      "ok": true
+    }
+  ],
+  "log": [
+    {
+      "note": "login cesar.beltran@controlfinanciero.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "cesar.beltran@controlfinanciero.local",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 1,
+          "numero_socio": null,
+          "nombre_completo": "César David Beltrán Loredo",
+          "correo": "cesar.beltran@controlfinanciero.local",
+          "rol": "ADMIN",
+          "cuota_mensual_base": "0",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "ids de socios",
+      "method": "GET",
+      "path": "/members",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "correo": "omar.delangel@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "correo": "raymundo.sanchez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "correo": "tomas.cazarez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "correo": "emmanuel.santos@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "correo": "mariana.bernal@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "correo": "noe.luque@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "correo": "rosa.lopez@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        }
+      ]
+    },
+    {
+      "note": "cargo Aportación evento socio 1",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación evento socio 1",
+        "categoria": "Evento",
+        "monto_total": "500.00",
+        "fecha_emision": "2026-12-17",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 2
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación evento socio 1",
+          "categoria": "Evento",
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "cargo Aportación evento socio 2",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Aportación evento socio 2",
+        "categoria": "Evento",
+        "monto_total": "700.00",
+        "fecha_emision": "2026-12-17",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 3
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 2,
+          "folio": "X-00002",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Aportación evento socio 2",
+          "categoria": "Evento",
+          "monto_total": "700",
+          "monto_pagado": "0",
+          "saldo_pendiente": "700",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "abono socio 2",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 3,
+        "monto_total_recibido": "100.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "100.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 1,
+        "recibo": "R-1",
+        "id_usuario": 3,
+        "numero_socio": "0002",
+        "nombre_completo": "Omar Del Angel Villa",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:42:22.937Z",
+        "monto_total_recibido": "100",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 1,
+            "id_pago": 1,
+            "id_cargo": 2,
+            "folio_cargo": "X-00002",
+            "concepto": "Aportación evento socio 2",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "100"
+          }
+        ]
+      }
+    },
+    {
+      "note": "login 0001",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "0001",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "rol": "MIEMBRO",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "estado de cuenta propio",
+      "method": "GET",
+      "path": "/me/statement",
+      "request": null,
+      "status": 200,
+      "response": {
+        "member": {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "500"
+        },
+        "charges": [
+          {
+            "id_cargo": 1,
+            "folio": "X-00001",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "concepto": "Aportación evento socio 1",
+            "categoria": "Evento",
+            "monto_total": "500",
+            "monto_pagado": "0",
+            "saldo_pendiente": "500",
+            "estatus": "PENDIENTE",
+            "fecha_emision": "2026-12-17",
+            "fecha_vencimiento": "2026-12-31"
+          }
+        ],
+        "payments": [],
+        "total_cargado": "500",
+        "total_abonado": "0",
+        "saldo_pendiente": "500"
+      }
+    },
+    {
+      "note": "pagos propios",
+      "method": "GET",
+      "path": "/me/payments",
+      "request": null,
+      "status": 200,
+      "response": []
+    },
+    {
+      "note": "intento de cambiar identidad por parámetro",
+      "method": "GET",
+      "path": "/me/statement?id_usuario=3",
+      "request": null,
+      "status": 200,
+      "response": {
+        "member": {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "500"
+        },
+        "charges": [
+          {
+            "id_cargo": 1,
+            "folio": "X-00001",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "concepto": "Aportación evento socio 1",
+            "categoria": "Evento",
+            "monto_total": "500",
+            "monto_pagado": "0",
+            "saldo_pendiente": "500",
+            "estatus": "PENDIENTE",
+            "fecha_emision": "2026-12-17",
+            "fecha_vencimiento": "2026-12-31"
+          }
+        ],
+        "payments": [],
+        "total_cargado": "500",
+        "total_abonado": "0",
+        "saldo_pendiente": "500"
+      }
+    },
+    {
+      "note": "estado de cuenta del socio 2 por ruta admin",
+      "method": "GET",
+      "path": "/members/3/statement",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/admin/dashboard",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/members",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/payments",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/expenses",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/cash-cuts",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/cash-cuts/calculate?fecha_inicio=2026-12-01&fecha_fin=2026-12-17",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "GET admin como socio",
+      "method": "GET",
+      "path": "/charges/monthly/preview?period=2026-12",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "POST",
+      "path": "/members",
+      "request": {
+        "nombre_completo": "Intruso",
+        "correo": "x@x.mx",
+        "cuota_mensual_base": "1"
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "PATCH",
+      "path": "/members/3",
+      "request": {
+        "cuota_mensual_base": "1",
+        "activo": false
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "POST",
+      "path": "/charges/monthly",
+      "request": {
+        "period": "2026-12",
+        "fecha_vencimiento": "2026-12-31"
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "x",
+        "monto_total": "1"
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "metodo_pago": "EFECTIVO",
+        "detalles": []
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "POST",
+      "path": "/expenses",
+      "request": {
+        "concepto": "x",
+        "monto": "1"
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "escritura admin como socio",
+      "method": "POST",
+      "path": "/cash-cuts",
+      "request": {
+        "fecha_inicio": "2026-12-01",
+        "fecha_fin": "2026-12-17"
+      },
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "admin en ruta de miembro",
+      "method": "GET",
+      "path": "/me/statement",
+      "request": null,
+      "status": 403,
+      "response": {
+        "error": "no tienes permisos para realizar esta acción"
+      }
+    },
+    {
+      "note": "sin token",
+      "method": "GET",
+      "path": "/me/statement",
+      "request": null,
+      "status": 401,
+      "response": {
+        "error": "no autorizado"
+      }
+    },
+    {
+      "note": "token con rol alterado",
+      "method": "GET",
+      "path": "/members",
+      "request": null,
+      "status": 401,
+      "response": {
+        "error": "no autorizado"
+      }
+    },
+    {
+      "note": "token alg none",
+      "method": "GET",
+      "path": "/me/statement",
+      "request": null,
+      "status": 401,
+      "response": {
+        "error": "no autorizado"
+      }
+    },
+    {
+      "note": "logout socio 1",
+      "method": "POST",
+      "path": "/auth/logout",
+      "request": {
+        "refresh_token": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "message": "sesión cerrada"
+      }
+    },
+    {
+      "note": "token tras logout",
+      "method": "GET",
+      "path": "/me/statement",
+      "request": null,
+      "status": 401,
+      "response": {
+        "error": "no autorizado"
+      }
+    }
+  ]
+}

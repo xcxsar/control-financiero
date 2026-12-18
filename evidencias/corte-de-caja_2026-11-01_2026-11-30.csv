@@ -1,0 +1,41 @@
+﻿Corte de caja,Asociación Civil · Control financiero
+Fecha inicial,01/11/2026
+Fecha final,30/11/2026
+Generado,17/12/2026 23:47
+
+RESUMEN,Monto
+a) Saldo inicial acumulado,800.00
+b) Total de ingresos del periodo,950.00
+c) Total de egresos del periodo,200.00
+d) Balance neto del periodo (flujo neto),750.00
+Saldo final en caja,1550.00
+
+INGRESOS DEL PERIODO
+Fecha y hora,Recibo,No. socio,Miembro,Concepto,Tipo,Método,Referencia,Monto
+2026-11-01 00:00:00,R-2,0002,Omar Del Angel Villa,Aportación 2026-11-01,Extraordinaria,Efectivo,Caja 01,500.00
+2026-11-15 12:30:00,R-3,0001,Paola García Félix,Aportación 2026-11-15,Extraordinaria,Transferencia,SPEI 1115-01,300.00
+2026-11-30 23:59:00,R-4,0002,Omar Del Angel Villa,Aportación 2026-11-30,Extraordinaria,Tarjeta,AUT 301159,150.00
+Total,,,,,,,,950.00
+
+INGRESOS POR MÉTODO DE PAGO,Movimientos,Monto
+Efectivo,1,500.00
+Transferencia,1,300.00
+Tarjeta,1,150.00
+
+INGRESOS POR CONCEPTO,Movimientos,Monto
+Aportación 2026-11-01,1,500.00
+Aportación 2026-11-15,1,300.00
+Aportación 2026-11-30,1,150.00
+
+INGRESOS POR MIEMBRO,Movimientos,Monto
+0002 · Omar Del Angel Villa,2,650.00
+0001 · Paola García Félix,1,300.00
+
+EGRESOS DEL PERIODO
+Fecha,Folio,Concepto,Categoría,Método,Monto
+2026-11-10,FAC-1110,Papelería noviembre,Servicios,Transferencia,120.00
+2026-11-30,FAC-1130,Limpieza fin de mes,Servicios,Transferencia,80.00
+Total,,,,,200.00
+
+EGRESOS POR CATEGORÍA,Movimientos,Monto
+Servicios,2,200.00

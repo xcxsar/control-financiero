@@ -1,0 +1,1306 @@
+{
+  "checks": [
+    {
+      "step": 1,
+      "desc": "Abono 1 de 100.00 (EFECTIVO)",
+      "expected": "201; pagado 100.00, saldo 200.00, PARCIAL",
+      "obtained": "201; pagado 100, saldo 200, PARCIAL",
+      "ok": true
+    },
+    {
+      "step": 2,
+      "desc": "Abono 2 de 120.00 (TRANSFERENCIA)",
+      "expected": "201; pagado 220.00, saldo 80.00, PARCIAL",
+      "obtained": "201; pagado 220, saldo 80, PARCIAL",
+      "ok": true
+    },
+    {
+      "step": 3,
+      "desc": "Abono 3 de 80.00 (TARJETA)",
+      "expected": "201; pagado 300.00, saldo 0.00, LIQUIDADO",
+      "obtained": "201; pagado 300, saldo 0, LIQUIDADO",
+      "ok": true
+    },
+    {
+      "step": 4,
+      "desc": "Abono 0.01 a cargo liquidado",
+      "expected": "422; cargo sin cambios",
+      "obtained": "422 el cargo no pertenece al miembro o ya está liquidado; saldo 0",
+      "ok": true
+    },
+    {
+      "step": 5,
+      "desc": "Abono 700.00 a cuota con saldo 650.00",
+      "expected": "422; saldo sigue 650.00",
+      "obtained": "422 el monto abonado excede el saldo pendiente del cargo; saldo 650",
+      "ok": true
+    },
+    {
+      "step": 6,
+      "desc": "Total 500.00 con detalles 300.00",
+      "expected": "400",
+      "obtained": "400 la suma de detalles no coincide con el monto total recibido",
+      "ok": true
+    },
+    {
+      "step": 7,
+      "desc": "Abono 10.005",
+      "expected": "400",
+      "obtained": "400 cada monto abonado debe ser mayor a cero con máximo 2 decimales",
+      "ok": true
+    },
+    {
+      "step": 8,
+      "desc": "Abono del Socio 2 a cargo del Socio 1",
+      "expected": "422",
+      "obtained": "422 el cargo no pertenece al miembro o ya está liquidado",
+      "ok": true
+    },
+    {
+      "step": 9,
+      "desc": "Transferencia sin referencia",
+      "expected": "400",
+      "obtained": "400 captura la referencia del pago (SPEI, autorización, etc.)",
+      "ok": true
+    },
+    {
+      "step": 10,
+      "desc": "Vista del socio",
+      "expected": "Cargo LIQUIDADO saldo 0.00; 3 recibos = 300.00",
+      "obtained": "LIQUIDADO saldo 0; 3 recibos = 300",
+      "ok": true
+    }
+  ],
+  "log": [
+    {
+      "note": "login cesar.beltran@controlfinanciero.local",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "cesar.beltran@controlfinanciero.local",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 1,
+          "numero_socio": null,
+          "nombre_completo": "César David Beltrán Loredo",
+          "correo": "cesar.beltran@controlfinanciero.local",
+          "rol": "ADMIN",
+          "cuota_mensual_base": "0",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "ids de socios",
+      "method": "GET",
+      "path": "/members",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "correo": "omar.delangel@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "correo": "raymundo.sanchez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "correo": "tomas.cazarez@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "correo": "emmanuel.santos@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "correo": "mariana.bernal@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "correo": "noe.luque@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        },
+        {
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "correo": "rosa.lopez@controlfinanciero.local",
+          "cuota_mensual_base": "500",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "0"
+        }
+      ]
+    },
+    {
+      "note": "cargo Cuota extraordinaria techumbre",
+      "method": "POST",
+      "path": "/charges/extraordinary",
+      "request": {
+        "concepto": "Cuota extraordinaria techumbre",
+        "categoria": "Evento",
+        "monto_total": "300.00",
+        "fecha_emision": "2026-12-17",
+        "fecha_vencimiento": "2026-12-31",
+        "id_usuario": 2
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "0",
+          "saldo_pendiente": "300",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "abono 1",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "100.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 1,
+            "monto_abonado": "100.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 1,
+        "recibo": "R-1",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:44:41.071807Z",
+        "monto_total_recibido": "100",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "Caja 01",
+        "detalles": [
+          {
+            "id_detalle": 1,
+            "id_pago": 1,
+            "id_cargo": 1,
+            "folio_cargo": "X-00001",
+            "concepto": "Cuota extraordinaria techumbre",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "100"
+          }
+        ]
+      }
+    },
+    {
+      "note": "consultar cargo 1",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "100",
+          "saldo_pendiente": "200",
+          "estatus": "PARCIAL",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "abono 2",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "120.00",
+        "metodo_pago": "TRANSFERENCIA",
+        "referencia": "SPEI 20261217-01",
+        "detalles": [
+          {
+            "id_cargo": 1,
+            "monto_abonado": "120.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 2,
+        "recibo": "R-2",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:44:41.080259Z",
+        "monto_total_recibido": "120",
+        "metodo_pago": "TRANSFERENCIA",
+        "referencia": "SPEI 20261217-01",
+        "detalles": [
+          {
+            "id_detalle": 2,
+            "id_pago": 2,
+            "id_cargo": 1,
+            "folio_cargo": "X-00001",
+            "concepto": "Cuota extraordinaria techumbre",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "120"
+          }
+        ]
+      }
+    },
+    {
+      "note": "consultar cargo 1",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "220",
+          "saldo_pendiente": "80",
+          "estatus": "PARCIAL",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "abono 3",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "80.00",
+        "metodo_pago": "TARJETA",
+        "referencia": "AUT 448812",
+        "detalles": [
+          {
+            "id_cargo": 1,
+            "monto_abonado": "80.00"
+          }
+        ]
+      },
+      "status": 201,
+      "response": {
+        "id_pago": 3,
+        "recibo": "R-3",
+        "id_usuario": 2,
+        "numero_socio": "0001",
+        "nombre_completo": "Paola García Félix",
+        "registrado_por": 1,
+        "registrado_por_nombre": "César David Beltrán Loredo",
+        "fecha_pago": "2026-12-17T23:44:41.087858Z",
+        "monto_total_recibido": "80",
+        "metodo_pago": "TARJETA",
+        "referencia": "AUT 448812",
+        "detalles": [
+          {
+            "id_detalle": 3,
+            "id_pago": 3,
+            "id_cargo": 1,
+            "folio_cargo": "X-00001",
+            "concepto": "Cuota extraordinaria techumbre",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "monto_abonado": "80"
+          }
+        ]
+      }
+    },
+    {
+      "note": "consultar cargo 1",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "300",
+          "saldo_pendiente": "0",
+          "estatus": "LIQUIDADO",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "abono extra a cargo liquidado",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "0.01",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 1,
+            "monto_abonado": "0.01"
+          }
+        ]
+      },
+      "status": 422,
+      "response": {
+        "error": "el cargo no pertenece al miembro o ya está liquidado"
+      }
+    },
+    {
+      "note": "consultar cargo 1",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "300",
+          "saldo_pendiente": "0",
+          "estatus": "LIQUIDADO",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "cuotas dic",
+      "method": "POST",
+      "path": "/charges/monthly",
+      "request": {
+        "period": "2026-12",
+        "fecha_vencimiento": "2026-12-31"
+      },
+      "status": 201,
+      "response": [
+        {
+          "id_cargo": 2,
+          "folio": "C-00002",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 3,
+          "folio": "C-00003",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 4,
+          "folio": "C-00004",
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 5,
+          "folio": "C-00005",
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 6,
+          "folio": "C-00006",
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 7,
+          "folio": "C-00007",
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 8,
+          "folio": "C-00008",
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 9,
+          "folio": "C-00009",
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "cargos",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "300",
+          "saldo_pendiente": "0",
+          "estatus": "LIQUIDADO",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 9,
+          "folio": "C-00009",
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 8,
+          "folio": "C-00008",
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 7,
+          "folio": "C-00007",
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 6,
+          "folio": "C-00006",
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 5,
+          "folio": "C-00005",
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 4,
+          "folio": "C-00004",
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 3,
+          "folio": "C-00003",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 2,
+          "folio": "C-00002",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "sobrepago cuota 650",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "700.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "700.00"
+          }
+        ]
+      },
+      "status": 422,
+      "response": {
+        "error": "el monto abonado excede el saldo pendiente del cargo"
+      }
+    },
+    {
+      "note": "consultar cargo 2",
+      "method": "GET",
+      "path": "/charges",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_cargo": 1,
+          "folio": "X-00001",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "EXTRAORDINARIO",
+          "concepto": "Cuota extraordinaria techumbre",
+          "categoria": "Evento",
+          "monto_total": "300",
+          "monto_pagado": "300",
+          "saldo_pendiente": "0",
+          "estatus": "LIQUIDADO",
+          "fecha_emision": "2026-12-17",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 9,
+          "folio": "C-00009",
+          "id_usuario": 9,
+          "numero_socio": "0008",
+          "nombre_completo": "Rosa Sarahí López Domínguez",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 8,
+          "folio": "C-00008",
+          "id_usuario": 8,
+          "numero_socio": "0007",
+          "nombre_completo": "Noe Nicolas Luque Graciano",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 7,
+          "folio": "C-00007",
+          "id_usuario": 7,
+          "numero_socio": "0006",
+          "nombre_completo": "Mariana Bernal Gaxiola",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 6,
+          "folio": "C-00006",
+          "id_usuario": 6,
+          "numero_socio": "0005",
+          "nombre_completo": "Emmanuel Santos Luna",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "500",
+          "monto_pagado": "0",
+          "saldo_pendiente": "500",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 5,
+          "folio": "C-00005",
+          "id_usuario": 5,
+          "numero_socio": "0004",
+          "nombre_completo": "Tomas Cázarez Corrales",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 4,
+          "folio": "C-00004",
+          "id_usuario": 4,
+          "numero_socio": "0003",
+          "nombre_completo": "Raymundo Sánchez Alcalde",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 3,
+          "folio": "C-00003",
+          "id_usuario": 3,
+          "numero_socio": "0002",
+          "nombre_completo": "Omar Del Angel Villa",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        },
+        {
+          "id_cargo": 2,
+          "folio": "C-00002",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "tipo_cargo": "CUOTA_MENSUAL",
+          "concepto": "Cuota ordinaria dic 2026",
+          "categoria": "Cuota mensual",
+          "periodo_mes": 12,
+          "periodo_anio": 2026,
+          "monto_total": "650",
+          "monto_pagado": "0",
+          "saldo_pendiente": "650",
+          "estatus": "PENDIENTE",
+          "fecha_emision": "2026-12-01",
+          "fecha_vencimiento": "2026-12-31"
+        }
+      ]
+    },
+    {
+      "note": "total != detalles",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "500.00",
+        "metodo_pago": "TRANSFERENCIA",
+        "referencia": "SPEI 1",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "300.00"
+          }
+        ]
+      },
+      "status": 400,
+      "response": {
+        "error": "la suma de detalles no coincide con el monto total recibido"
+      }
+    },
+    {
+      "note": "tres decimales",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "10.005",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "10.005"
+          }
+        ]
+      },
+      "status": 400,
+      "response": {
+        "error": "cada monto abonado debe ser mayor a cero con máximo 2 decimales"
+      }
+    },
+    {
+      "note": "abono socio 2 a cargo de socio 1",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 3,
+        "monto_total_recibido": "50.00",
+        "metodo_pago": "EFECTIVO",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "50.00"
+          }
+        ]
+      },
+      "status": 422,
+      "response": {
+        "error": "el cargo no pertenece al miembro o ya está liquidado"
+      }
+    },
+    {
+      "note": "transferencia sin referencia",
+      "method": "POST",
+      "path": "/payments",
+      "request": {
+        "id_usuario": 2,
+        "monto_total_recibido": "50.00",
+        "metodo_pago": "TRANSFERENCIA",
+        "referencia": "",
+        "detalles": [
+          {
+            "id_cargo": 2,
+            "monto_abonado": "50.00"
+          }
+        ]
+      },
+      "status": 400,
+      "response": {
+        "error": "captura la referencia del pago (SPEI, autorización, etc.)"
+      }
+    },
+    {
+      "note": "login 0001",
+      "method": "POST",
+      "path": "/auth/login",
+      "request": {
+        "identifier": "0001",
+        "password": "<omitido>"
+      },
+      "status": 200,
+      "response": {
+        "access_token": "<omitido>",
+        "refresh_token": "<omitido>",
+        "expires_in": 900,
+        "user": {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "rol": "MIEMBRO",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+        }
+      }
+    },
+    {
+      "note": "estado de cuenta socio 1",
+      "method": "GET",
+      "path": "/me/statement",
+      "request": null,
+      "status": 200,
+      "response": {
+        "member": {
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "correo": "paola.garcia@controlfinanciero.local",
+          "cuota_mensual_base": "650",
+          "activo": true,
+          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "adeudo_total": "650"
+        },
+        "charges": [
+          {
+            "id_cargo": 1,
+            "folio": "X-00001",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "tipo_cargo": "EXTRAORDINARIO",
+            "concepto": "Cuota extraordinaria techumbre",
+            "categoria": "Evento",
+            "monto_total": "300",
+            "monto_pagado": "300",
+            "saldo_pendiente": "0",
+            "estatus": "LIQUIDADO",
+            "fecha_emision": "2026-12-17",
+            "fecha_vencimiento": "2026-12-31"
+          },
+          {
+            "id_cargo": 2,
+            "folio": "C-00002",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "tipo_cargo": "CUOTA_MENSUAL",
+            "concepto": "Cuota ordinaria dic 2026",
+            "categoria": "Cuota mensual",
+            "periodo_mes": 12,
+            "periodo_anio": 2026,
+            "monto_total": "650",
+            "monto_pagado": "0",
+            "saldo_pendiente": "650",
+            "estatus": "PENDIENTE",
+            "fecha_emision": "2026-12-01",
+            "fecha_vencimiento": "2026-12-31"
+          }
+        ],
+        "payments": [
+          {
+            "id_pago": 3,
+            "recibo": "R-3",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "fecha_pago": "2026-12-17T23:44:41.087858Z",
+            "monto_total_recibido": "80",
+            "metodo_pago": "TARJETA",
+            "referencia": "AUT 448812",
+            "detalles": [
+              {
+                "id_detalle": 3,
+                "id_pago": 3,
+                "id_cargo": 1,
+                "folio_cargo": "X-00001",
+                "concepto": "Cuota extraordinaria techumbre",
+                "tipo_cargo": "EXTRAORDINARIO",
+                "monto_abonado": "80"
+              }
+            ]
+          },
+          {
+            "id_pago": 2,
+            "recibo": "R-2",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "fecha_pago": "2026-12-17T23:44:41.080259Z",
+            "monto_total_recibido": "120",
+            "metodo_pago": "TRANSFERENCIA",
+            "referencia": "SPEI 20261217-01",
+            "detalles": [
+              {
+                "id_detalle": 2,
+                "id_pago": 2,
+                "id_cargo": 1,
+                "folio_cargo": "X-00001",
+                "concepto": "Cuota extraordinaria techumbre",
+                "tipo_cargo": "EXTRAORDINARIO",
+                "monto_abonado": "120"
+              }
+            ]
+          },
+          {
+            "id_pago": 1,
+            "recibo": "R-1",
+            "id_usuario": 2,
+            "numero_socio": "0001",
+            "nombre_completo": "Paola García Félix",
+            "registrado_por": 1,
+            "registrado_por_nombre": "César David Beltrán Loredo",
+            "fecha_pago": "2026-12-17T23:44:41.071807Z",
+            "monto_total_recibido": "100",
+            "metodo_pago": "EFECTIVO",
+            "referencia": "Caja 01",
+            "detalles": [
+              {
+                "id_detalle": 1,
+                "id_pago": 1,
+                "id_cargo": 1,
+                "folio_cargo": "X-00001",
+                "concepto": "Cuota extraordinaria techumbre",
+                "tipo_cargo": "EXTRAORDINARIO",
+                "monto_abonado": "100"
+              }
+            ]
+          }
+        ],
+        "total_cargado": "950",
+        "total_abonado": "300",
+        "saldo_pendiente": "650"
+      }
+    },
+    {
+      "note": "pagos socio 1",
+      "method": "GET",
+      "path": "/me/payments",
+      "request": null,
+      "status": 200,
+      "response": [
+        {
+          "id_pago": 3,
+          "recibo": "R-3",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "registrado_por": 1,
+          "registrado_por_nombre": "César David Beltrán Loredo",
+          "fecha_pago": "2026-12-17T23:44:41.087858Z",
+          "monto_total_recibido": "80",
+          "metodo_pago": "TARJETA",
+          "referencia": "AUT 448812",
+          "detalles": [
+            {
+              "id_detalle": 3,
+              "id_pago": 3,
+              "id_cargo": 1,
+              "folio_cargo": "X-00001",
+              "concepto": "Cuota extraordinaria techumbre",
+              "tipo_cargo": "EXTRAORDINARIO",
+              "monto_abonado": "80"
+            }
+          ]
+        },
+        {
+          "id_pago": 2,
+          "recibo": "R-2",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "registrado_por": 1,
+          "registrado_por_nombre": "César David Beltrán Loredo",
+          "fecha_pago": "2026-12-17T23:44:41.080259Z",
+          "monto_total_recibido": "120",
+          "metodo_pago": "TRANSFERENCIA",
+          "referencia": "SPEI 20261217-01",
+          "detalles": [
+            {
+              "id_detalle": 2,
+              "id_pago": 2,
+              "id_cargo": 1,
+              "folio_cargo": "X-00001",
+              "concepto": "Cuota extraordinaria techumbre",
+              "tipo_cargo": "EXTRAORDINARIO",
+              "monto_abonado": "120"
+            }
+          ]
+        },
+        {
+          "id_pago": 1,
+          "recibo": "R-1",
+          "id_usuario": 2,
+          "numero_socio": "0001",
+          "nombre_completo": "Paola García Félix",
+          "registrado_por": 1,
+          "registrado_por_nombre": "César David Beltrán Loredo",
+          "fecha_pago": "2026-12-17T23:44:41.071807Z",
+          "monto_total_recibido": "100",
+          "metodo_pago": "EFECTIVO",
+          "referencia": "Caja 01",
+          "detalles": [
+            {
+              "id_detalle": 1,
+              "id_pago": 1,
+              "id_cargo": 1,
+              "folio_cargo": "X-00001",
+              "concepto": "Cuota extraordinaria techumbre",
+              "tipo_cargo": "EXTRAORDINARIO",
+              "monto_abonado": "100"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
