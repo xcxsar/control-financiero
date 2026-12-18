@@ -167,9 +167,14 @@ func TestFinanceRepositoryIntegration(t *testing.T) {
 		FechaInicio:    start,
 		FechaFin:       end,
 		Observaciones:  "cierre de prueba",
+		FechaCierre:    time.Date(2026, 12, 13, 23, 46, 0, 0, mazatlan),
 	})
 	if err != nil {
 		t.Fatalf("guardar corte: %v", err)
+	}
+	// El cierre conserva la fecha y hora local aunque en UTC ya sea el día siguiente.
+	if got := saved.FechaCierre.Format("2006-01-02 15:04"); got != "2026-12-13 23:46" {
+		t.Fatalf("fecha_cierre = %s, esperado 2026-12-13 23:46 (hora local)", got)
 	}
 	if !saved.SaldoFinal.Equal(decimal.RequireFromString("400.00")) || saved.ID == 0 {
 		t.Fatalf("corte guardado incorrecto: %+v", saved)

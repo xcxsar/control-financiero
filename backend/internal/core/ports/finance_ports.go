@@ -81,6 +81,9 @@ type SaveCashCutParams struct {
 	FechaInicio    time.Time
 	FechaFin       time.Time
 	Observaciones  string
+	// FechaCierre se sella con el reloj de la aplicación (hora local), igual que
+	// pagos y egresos, para no mezclarlo con NOW() de PostgreSQL (UTC).
+	FechaCierre time.Time
 }
 
 // FinanceStore define el contrato de persistencia y transacciones ACID del módulo financiero.

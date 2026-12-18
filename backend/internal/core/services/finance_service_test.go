@@ -338,7 +338,7 @@ func (s *fakeFinanceStore) SaveCashCutTx(_ context.Context, arg ports.SaveCashCu
 		IngresosPeriodo: calc.IngresosPeriodo,
 		EgresosPeriodo:  calc.EgresosPeriodo,
 		SaldoFinal:      calc.SaldoFinal,
-		FechaCierre:     s.now,
+		FechaCierre:     arg.FechaCierre,
 		Observaciones:   arg.Observaciones,
 	}
 	s.cuts = append(s.cuts, rec)
@@ -480,5 +480,15 @@ func TestFinancePaymentsExpensesAndCashCutFormulas(t *testing.T) {
 		!cut.EgresosPeriodo.Equal(decimal.RequireFromString("200.00")) ||
 		!cut.SaldoFinal.Equal(decimal.RequireFromString("850.00")) {
 		t.Fatalf("fórmulas de corte incorrectas: %+v", cut)
+	}
+
+	// El cierre guardado se sella con el reloj de la aplicación (hora local),
+	// no con NOW() de PostgreSQL, igual que pagos y egresos.
+	saved, err := svc.SaveCashCut(ctx, admin, "2026-12-01", "2026-12-13", "cierre de prueba")
+	if err != nil {
+		t.Fatalf("SaveCashCut falló: %v", err)
+	}
+	if !saved.FechaCierre.Equal(store.now) {
+		t.Fatalf("FechaCierre = %v, esperado reloj de la app %v", saved.FechaCierre, store.now)
 	}
 }

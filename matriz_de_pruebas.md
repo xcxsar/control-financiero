@@ -3,7 +3,7 @@
 **Proyecto:** Control Financiero · Asociación Civil (sistema web de cuotas, pagos, egresos y cortes de caja)
 **Elaboró:** César David Beltrán Loredo
 **Fecha de ejecución:** 17 de diciembre de 2026
-**Versión del código:** commit `8267239`
+**Versión del código:** commit `8267239`, más las correcciones de esta entrega (hora del cierre de caja y campos de fecha del corte)
 
 Esta matriz da la evidencia que pide la entrega:
 
@@ -48,6 +48,7 @@ Material en [`evidencias/`](evidencias/):
 | `go build ./...` y `go vet ./...` | Sin errores |
 | `go test ./...` | **19 pruebas aprobadas**, 0 fallidas |
 | `make test-db` (integración con PostgreSQL real) | **Aprobada** (`TestFinanceRepositoryIntegration`) |
+| `npm run build` (frontend) | Sin errores |
 
 | Prueba automática | Inciso que respalda |
 | --- | --- |
@@ -278,7 +279,7 @@ con SQL en la base de prueba a la fecha y hora indicadas.
 | 6 | — | Por método: efectivo 500.00, transferencia 300.00, tarjeta 150.00 | Efectivo 500.00, transferencia 300.00, tarjeta 150.00 | Aprobado |
 | 7 | Corte siguiente: `fecha_inicio=2026-12-01&fecha_fin=2026-12-17` | Saldo inicial = saldo final de noviembre (1,550.00); ingresos 400.00; egresos 90.00; final 1,860.00 | 1,550.00 / 400.00 / 90.00 / 1,860.00 | Aprobado |
 | 8 | Fondo global (`GET /expenses` → `global`) | 2,350.00 / 490.00 / **1,860.00** (igual al saldo final del paso 7) | 2,350.00 / 490.00 / 1,860.00 | Aprobado |
-| 9 | Guardar el corte de noviembre (`POST /cash-cuts`) y listarlo | 201; el registro guarda 800 / 950 / 200 / 1,550 | 201; 800.00 / 950.00 / 200.00 / 1,550.00 | Aprobado |
+| 9 | Guardar el corte de noviembre (`POST /cash-cuts`) y listarlo | 201; el registro guarda 800 / 950 / 200 / 1,550 con la fecha y hora local del cierre | 201; 800.00 / 950.00 / 200.00 / 1,550.00; cierre 17/12/2026 23:56 | Aprobado |
 | 10 | Exportar el corte de noviembre con el botón «CSV / Excel» | Mismos totales; abre en Excel con acentos (BOM UTF-8) | Mismos totales; el archivo inicia con `EF BB BF` (BOM UTF-8) | Aprobado |
 | 11 | Rango invertido: `fecha_inicio=2026-11-30&fecha_fin=2026-11-01` | 400 | 400 «la fecha inicial no puede ser posterior a la final» | Aprobado |
 | 12 | Fecha final futura (`fecha_fin=2026-12-18`) | 400 | 400 «la fecha final no puede ser posterior a hoy» | Aprobado |
@@ -310,18 +311,3 @@ El CSV descargado en el paso 10 está en
 **Conclusión:** el corte cuadra al centavo. Incluye los movimientos de los días límite,
 deja fuera los anteriores (que forman el saldo inicial) y los posteriores. Cada corte
 empieza donde terminó el anterior, y el último corte coincide con el fondo global.
-
----
-
-## 6. Observaciones
-
-No se encontraron fallas en los cuatro requisitos evaluados. Durante la ejecución se
-vieron dos detalles de presentación que no afectan los montos:
-
-1. **Hora del cierre guardado.** En «Cierres guardados» el corte aparece como
-   `18/12/2026 06:46` aunque se guardó el 17/12/2026 a las 23:46 hora local (Figura 26).
-   `cortes_caja.fecha_cierre` toma `NOW()` de PostgreSQL (UTC), mientras que pagos y
-   egresos usan el reloj local de la aplicación. Los saldos del cierre son correctos.
-2. **Campos de fecha del corte.** Con 1440 px de ancho, los campos «Fecha inicial» y
-   «Fecha final» se ven recortados (`11/2026`). El periodo completo sí aparece en el texto
-   «Periodo del 1 de noviembre de 2026 al 30 de noviembre de 2026».

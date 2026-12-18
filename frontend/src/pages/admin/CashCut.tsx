@@ -132,8 +132,8 @@ export default function CashCut() {
   return (
     <>
       <form onSubmit={submit} className="rounded-xl border border-line bg-surface p-4 sm:p-6" noValidate>
-        <div className="flex flex-col gap-3 md:flex-row md:items-end">
-          <div className="grid flex-1 grid-cols-2 gap-3 md:max-w-md">
+        <div className="flex flex-col gap-3 md:flex-row md:flex-wrap md:items-end">
+          <div className="grid grid-cols-2 gap-3 md:w-96 md:flex-none">
             <TextField label="Fecha inicial (X)" type="date" value={start} max={today} onChange={(e) => setStart(e.target.value)} />
             <TextField label="Fecha final (Y)" type="date" value={end} max={today} onChange={(e) => setEnd(e.target.value)} />
           </div>

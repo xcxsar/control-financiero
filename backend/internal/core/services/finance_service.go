@@ -550,6 +550,7 @@ func (s *FinanceService) SaveCashCut(ctx context.Context, claims *domain.AccessC
 		FechaInicio:    start,
 		FechaFin:       end,
 		Observaciones:  strings.TrimSpace(notes),
+		FechaCierre:    s.now(),
 	})
 }
 

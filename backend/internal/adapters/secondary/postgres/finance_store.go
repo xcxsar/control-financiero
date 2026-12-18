@@ -1016,13 +1016,17 @@ func (r *FinanceRepository) SaveCashCutTx(ctx context.Context, arg ports.SaveCas
 		}
 
 		endTS := time.Date(arg.FechaFin.Year(), arg.FechaFin.Month(), arg.FechaFin.Day(), 23, 59, 59, 0, time.UTC)
+		fechaCierre := arg.FechaCierre
+		if fechaCierre.IsZero() {
+			fechaCierre = time.Now()
+		}
 		const insQ = `
 			WITH inserted AS (
 				INSERT INTO cortes_caja (
 					registrado_por, fecha_inicio, fecha_fin,
-					saldo_inicial, ingresos_periodo, egresos_periodo, saldo_final, observaciones
+					saldo_inicial, ingresos_periodo, egresos_periodo, saldo_final, observaciones, fecha_cierre
 				)
-				VALUES ($1, $2::timestamp, $3::timestamp, $4, $5, $6, $7, NULLIF($8, ''))
+				VALUES ($1, $2::timestamp, $3::timestamp, $4, $5, $6, $7, NULLIF($8, ''), $9)
 				RETURNING id_corte, registrado_por, fecha_inicio, fecha_fin, saldo_inicial, ingresos_periodo, egresos_periodo, saldo_final, fecha_cierre, COALESCE(observaciones, '') AS observaciones
 			)
 			SELECT
@@ -1031,7 +1035,7 @@ func (r *FinanceRepository) SaveCashCutTx(ctx context.Context, arg ports.SaveCas
 			FROM inserted i
 			JOIN usuarios u ON u.id_usuario = i.registrado_por`
 		return tx.QueryRowContext(ctx, insQ,
-			arg.RegisteredByID, arg.FechaInicio, endTS, sIni, sIn, sOut, sFin, arg.Observaciones,
+			arg.RegisteredByID, arg.FechaInicio, endTS, sIni, sIn, sOut, sFin, arg.Observaciones, fechaCierre,
 		).Scan(
 			&rec.ID, &rec.RegisteredByID, &rec.RegisteredByName,
 			&rec.FechaInicio, &rec.FechaFin, &rec.SaldoInicial,

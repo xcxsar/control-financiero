@@ -107,7 +107,7 @@
           "rol": "ADMIN",
           "cuota_mensual_base": "0",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z"
+          "fecha_registro": "2026-12-18T06:56:02.762178Z"
         }
       }
     },
@@ -125,7 +125,7 @@
           "correo": "paola.garcia@controlfinanciero.local",
           "cuota_mensual_base": "650",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -135,7 +135,7 @@
           "correo": "omar.delangel@controlfinanciero.local",
           "cuota_mensual_base": "650",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -145,7 +145,7 @@
           "correo": "raymundo.sanchez@controlfinanciero.local",
           "cuota_mensual_base": "650",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -155,7 +155,7 @@
           "correo": "tomas.cazarez@controlfinanciero.local",
           "cuota_mensual_base": "650",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -165,7 +165,7 @@
           "correo": "emmanuel.santos@controlfinanciero.local",
           "cuota_mensual_base": "500",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -175,7 +175,7 @@
           "correo": "mariana.bernal@controlfinanciero.local",
           "cuota_mensual_base": "650",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -185,7 +185,7 @@
           "correo": "noe.luque@controlfinanciero.local",
           "cuota_mensual_base": "650",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         },
         {
@@ -195,7 +195,7 @@
           "correo": "rosa.lopez@controlfinanciero.local",
           "cuota_mensual_base": "500",
           "activo": true,
-          "fecha_registro": "2026-12-18T06:40:34.524738Z",
+          "fecha_registro": "2026-12-18T06:56:02.762178Z",
           "adeudo_total": "0"
         }
       ]
@@ -257,7 +257,7 @@
         "nombre_completo": "Paola García Félix",
         "registrado_por": 1,
         "registrado_por_nombre": "César David Beltrán Loredo",
-        "fecha_pago": "2026-12-17T23:46:05.908748Z",
+        "fecha_pago": "2026-12-17T23:56:16.758837Z",
         "monto_total_recibido": "1000",
         "metodo_pago": "EFECTIVO",
         "referencia": "Caja 01",
@@ -331,7 +331,7 @@
         "nombre_completo": "Omar Del Angel Villa",
         "registrado_por": 1,
         "registrado_por_nombre": "César David Beltrán Loredo",
-        "fecha_pago": "2026-12-17T23:46:06.065991Z",
+        "fecha_pago": "2026-12-17T23:56:16.921164Z",
         "monto_total_recibido": "500",
         "metodo_pago": "EFECTIVO",
         "referencia": "Caja 01",
@@ -405,7 +405,7 @@
         "nombre_completo": "Paola García Félix",
         "registrado_por": 1,
         "registrado_por_nombre": "César David Beltrán Loredo",
-        "fecha_pago": "2026-12-17T23:46:06.195652Z",
+        "fecha_pago": "2026-12-17T23:56:17.048791Z",
         "monto_total_recibido": "300",
         "metodo_pago": "TRANSFERENCIA",
         "referencia": "SPEI 1115-01",
@@ -479,7 +479,7 @@
         "nombre_completo": "Omar Del Angel Villa",
         "registrado_por": 1,
         "registrado_por_nombre": "César David Beltrán Loredo",
-        "fecha_pago": "2026-12-17T23:46:06.312314Z",
+        "fecha_pago": "2026-12-17T23:56:17.219887Z",
         "monto_total_recibido": "150",
         "metodo_pago": "TARJETA",
         "referencia": "AUT 301159",
@@ -553,7 +553,7 @@
         "nombre_completo": "Paola García Félix",
         "registrado_por": 1,
         "registrado_por_nombre": "César David Beltrán Loredo",
-        "fecha_pago": "2026-12-17T23:46:06.427814Z",
+        "fecha_pago": "2026-12-17T23:56:17.344989Z",
         "monto_total_recibido": "400",
         "metodo_pago": "EFECTIVO",
         "referencia": "Caja 01",
@@ -1020,7 +1020,7 @@
         "ingresos_periodo": "950",
         "egresos_periodo": "200",
         "saldo_final": "1550",
-        "fecha_cierre": "2026-12-18T06:46:06.559797Z",
+        "fecha_cierre": "2026-12-17T23:56:17.528515Z",
         "observaciones": "Corte de noviembre 2026"
       }
     },
@@ -1041,7 +1041,7 @@
           "ingresos_periodo": "950",
           "egresos_periodo": "200",
           "saldo_final": "1550",
-          "fecha_cierre": "2026-12-18T06:46:06.559797Z",
+          "fecha_cierre": "2026-12-17T23:56:17.528515Z",
           "observaciones": "Corte de noviembre 2026"
         }
       ]
